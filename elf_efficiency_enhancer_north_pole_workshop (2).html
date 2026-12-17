@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elf Efficiency Enhancer | North Pole Workshop</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- D3.js & TopoJSON for Geographically Accurate World Map -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <!-- Google Fonts: Mountains of Christmas, Inter, and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            festive: ['"Mountains of Christmas"', 'cursive', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            pine: {
+              950: '#071711',
+              900: '#0b2219',
+              800: '#123524',
+              700: '#1a4731',
+            },
+            gold: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            crimson: {
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Rich North Pole Background */
+    body {
+      background: radial-gradient(circle at top center, #163e2b 0%, #0b2219 55%, #06130e 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Frosted Glassmorphism Cards */
+    .workshop-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 53, 36, 0.55) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .workshop-card-glow {
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.22), 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    /* Twinkling String Lights */
+    .light-bulb {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+      animation: twinkle 2.2s infinite ease-in-out;
+    }
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 6px;
+      height: 5px;
+      background: #334155;
+      border-radius: 2px;
+    }
+    .bulb-red { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation-delay: 0s; }
+    .bulb-gold { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; animation-delay: 0.5s; }
+    .bulb-green { background: #22c55e; box-shadow: 0 0 12px #22c55e; animation-delay: 1.1s; }
+    .bulb-blue { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.6s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.9); }
+    }
+
+    /* Candy Cane Stripe Accent */
+    .candy-stripe {
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 10px,
+        #f8fafc 10px,
+        #f8fafc 20px
+      );
+    }
+
+    /* Steam Animation for Cocoa Boost */
+    @keyframes riseSteam {
+      0% { transform: translateY(0) scale(1); opacity: 0.75; }
+      100% { transform: translateY(-14px) scale(1.25); opacity: 0; }
+    }
+    .steam-1 { animation: riseSteam 1.8s infinite ease-out; }
+    .steam-2 { animation: riseSteam 1.8s infinite ease-out 0.6s; }
+    .steam-3 { animation: riseSteam 1.8s infinite ease-out 1.2s; }
+
+    /* Sparkle Pop Animation */
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Radar Pulse Ring for Santa Sleigh */
+    @keyframes radarPing {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .radar-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: radarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* Glowing Sleigh Route Dash Animation */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+    .flight-route-flow {
+      animation: dashFlow 1.6s linear infinite;
+    }
+
+    /* Rotating Radar Sweep */
+    @keyframes radarSweepSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep-cone {
+      transform-origin: center;
+      animation: radarSweepSpin 4s linear infinite;
+    }
+
+    /* Twinkling Night City Lights */
+    @keyframes cityTwinkle {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.35; }
+    }
+    .city-light-twinkle {
+      animation: cityTwinkle 2.8s infinite ease-in-out;
+    }
+
+    /* Custom Range Slider for Flight Timeline */
+    input[type="range"].santa-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(6, 19, 14, 0.9);
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    input[type="range"].santa-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 15%, #f59e0b 75%, #b45309 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+      cursor: pointer;
+    }
+    input[type="range"].santa-scrubber::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 15%, #f59e0b 75%, #b45309 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+      cursor: pointer;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(7, 23, 17, 0.6);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.35);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.6);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-400 selection:text-pine-950">
+
+  <!-- Background Snowfall Canvas -->
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Twinkling Christmas String Lights Banner -->
+  <div class="relative z-10 w-full overflow-hidden border-b border-amber-400/20 bg-pine-950/80 py-2">
+    <div id="stringLights" class="flex justify-around items-center max-w-7xl mx-auto px-2"></div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Header Section -->
+    <header class="workshop-card rounded-3xl p-5 sm:p-7 mb-8 relative overflow-hidden">
+      <div class="candy-stripe h-1.5 w-full absolute top-0 left-0 opacity-90"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <!-- Title & Branding -->
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-crimson-600 to-crimson-700 border-2 border-amber-300/70 flex items-center justify-center shadow-lg shrink-0">
+            <!-- Elf Hat / North Pole Emblem SVG -->
+            <svg class="w-9 h-9 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 14h16L12 2z" fill="rgba(251,191,36,0.2)"/>
+              <path d="M2 14h20v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3z" fill="rgba(255,255,255,0.15)"/>
+              <circle cx="12" cy="2" r="1.5" fill="#fbbf24"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-festive text-3xl sm:text-4xl lg:text-5xl text-amber-300 tracking-wide drop-shadow">
+                North Pole Workshop: Elf Efficiency Enhancer
+              </h1>
+            </div>
+            <p class="text-emerald-100/85 text-sm sm:text-base mt-1 flex flex-wrap items-center gap-2">
+              <span class="font-medium text-amber-200">Official Shift Tracker • Crafted by Mayson</span>
+              <span class="hidden sm:inline text-amber-400/50">|</span>
+              <span class="inline-flex items-center gap-1.5 text-xs bg-emerald-950/80 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Workshop Status: Active Shift
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Controls & Live Status Badges -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Cocoa Boost Live Indicator -->
+          <div id="headerCocoaBadge" class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-400/30 bg-pine-950/70 text-xs sm:text-sm transition-all duration-300">
+            <span class="text-base">☕</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-200/70 font-semibold">Energy Mode</div>
+              <div id="headerCocoaText" class="font-semibold text-amber-200">Standard (17 pts/cane)</div>
+            </div>
+          </div>
+
+          <!-- Snowfall Toggle -->
+          <button id="toggleSnowBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-pine-950/70 hover:bg-pine-900 border border-amber-400/30 text-amber-200 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95" title="Toggle Falling Snow">
+            <span>❄️</span>
+            <span id="snowBtnLabel">Snow: On</span>
+          </button>
+
+          <!-- View Python Source Code Button -->
+          <button id="openCodeModalBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-pine-950/70 hover:bg-pine-900 border border-amber-400/30 text-emerald-200 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95">
+            <span>🐍</span>
+            <span>Python Code</span>
+          </button>
+
+          <!-- Menu Option 4: Exit the Workshop -->
+          <button id="endShiftBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 border border-amber-300/40 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md transition active:scale-95">
+            <span>🔔</span>
+            <span>End Shift</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Workshop Navigation Bar (Workshop Shifts vs Santa Tracker) -->
+      <nav aria-label="Workshop Sections" class="mt-6 pt-4 border-t border-amber-400/20 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex flex-wrap items-center gap-2 bg-pine-950/80 p-1.5 rounded-2xl border border-amber-400/25 w-full sm:w-auto">
+          <button
+            type="button"
+            id="navWorkshopTab"
+            class="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-pine-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition"
+          >
+            <span>🛠️</span>
+            <span>Workshop &amp; Shift Logs</span>
+          </button>
+
+          <button
+            type="button"
+            id="navTrackerTab"
+            class="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl text-emerald-100 hover:text-white hover:bg-white/5 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition"
+          >
+            <span>🛷</span>
+            <span>Santa Tracker</span>
+            <span id="navRadarBadge" class="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-crimson-600/90 text-white border border-amber-300/40">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span>
+              LIVE RADAR
+            </span>
+          </button>
+
+          <button
+            type="button"
+            id="navGameTab"
+            class="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl text-emerald-100 hover:text-white hover:bg-white/5 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition"
+          >
+            <span>🎮</span>
+            <span>Toy Catcher Game</span>
+          </button>
+
+          <button
+            type="button"
+            id="navMessageTab"
+            class="flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl text-emerald-100 hover:text-white hover:bg-white/5 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition"
+          >
+            <span>💌</span>
+            <span>Special Message</span>
+          </button>
+        </div>
+
+        <!-- Mini Live Sleigh Ticker in Nav Bar -->
+        <div class="hidden md:flex items-center gap-2.5 text-xs bg-pine-950/70 border border-amber-400/20 px-3.5 py-2 rounded-xl text-emerald-200/85">
+          <span>🎅</span>
+          <span>Sleigh Status:</span>
+          <span id="navMiniLocation" class="font-mono font-semibold text-amber-300">North Pole HQ (Pre-Flight)</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Toast Notification Banner (Replaces alert/confirm) -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm workshop-card border-amber-400 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-pop">
+      <span id="toastIcon" class="text-xl">🎄</span>
+      <p id="toastMessage" class="text-sm font-medium text-amber-100"></p>
+    </div>
+
+    <!-- VIEW 1: WORKSHOP & SHIFT LOGS (Main 2-Column Workshop Grid) -->
+    <div id="workshopView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+      <!-- LEFT COLUMN (7 cols): Menu Option 1 (Shift Calculator & Report) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Shift Production Input Card -->
+        <section class="workshop-card rounded-3xl p-6 sm:p-7">
+          <div class="flex items-center justify-between border-b border-amber-400/20 pb-4 mb-6">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Workshop Menu • Option 1</span>
+              <h2 class="font-festive text-2xl sm:text-3xl text-white mt-0.5">Enter Shift Production Data</h2>
+            </div>
+            <span class="text-2xl sm:text-3xl" aria-hidden="true">🧸</span>
+          </div>
+
+          <form id="shiftForm" novalidate class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Wooden Toys Made -->
+              <div>
+                <label for="woodenToys" class="block text-sm font-semibold text-amber-200 mb-1.5">
+                  🪵 Wooden Toys Made
+                </label>
+                <input
+                  type="number"
+                  id="woodenToys"
+                  min="0"
+                  step="1"
+                  placeholder="e.g., 24"
+                  class="w-full rounded-xl bg-pine-950/80 border border-amber-400/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 px-4 py-3 text-white placeholder-emerald-200/35 outline-none transition font-mono"
+                />
+                <p id="woodenError" class="hidden text-xs text-red-300 mt-1.5 font-medium"></p>
+              </div>
+
+              <!-- Plush Toys Made -->
+              <div>
+                <label for="plushToys" class="block text-sm font-semibold text-amber-200 mb-1.5">
+                  🧸 Plush Toys Made
+                </label>
+                <input
+                  type="number"
+                  id="plushToys"
+                  min="0"
+                  step="1"
+                  placeholder="e.g., 18"
+                  class="w-full rounded-xl bg-pine-950/80 border border-amber-400/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 px-4 py-3 text-white placeholder-emerald-200/35 outline-none transition font-mono"
+                />
+                <p id="plushError" class="hidden text-xs text-red-300 mt-1.5 font-medium"></p>
+              </div>
+
+              <!-- Minutes Worked -->
+              <div>
+                <label for="minutesWorked" class="block text-sm font-semibold text-amber-200 mb-1.5">
+                  ⏱️ Minutes Worked
+                </label>
+                <input
+                  type="number"
+                  id="minutesWorked"
+                  min="1"
+                  step="1"
+                  placeholder="e.g., 45"
+                  class="w-full rounded-xl bg-pine-950/80 border border-amber-400/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 px-4 py-3 text-white placeholder-emerald-200/35 outline-none transition font-mono"
+                />
+                <p id="minutesError" class="hidden text-xs text-red-300 mt-1.5 font-medium"></p>
+              </div>
+
+              <!-- Candy Canes Eaten -->
+              <div>
+                <label for="candyCanes" class="block text-sm font-semibold text-amber-200 mb-1.5">
+                  🍬 Candy Canes Eaten
+                </label>
+                <input
+                  type="number"
+                  id="candyCanes"
+                  min="0"
+                  step="1"
+                  placeholder="e.g., 3"
+                  class="w-full rounded-xl bg-pine-950/80 border border-amber-400/30 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 px-4 py-3 text-white placeholder-emerald-200/35 outline-none transition font-mono"
+                />
+                <p id="candyError" class="hidden text-xs text-red-300 mt-1.5 font-medium"></p>
+              </div>
+            </div>
+
+            <!-- Hot Chocolate / Holiday Boost Mode Toggle -->
+            <div id="cocoaCard" class="rounded-2xl p-4 sm:p-5 bg-pine-950/75 border border-amber-400/25 transition-all duration-300">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <!-- Animated Steaming Cocoa Mug SVG -->
+                  <div class="relative w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center shrink-0">
+                    <div id="steamContainer" class="hidden absolute -top-2 flex gap-1">
+                      <span class="w-1 h-2.5 bg-amber-200/80 rounded-full steam-1"></span>
+                      <span class="w-1 h-3 bg-amber-200/80 rounded-full steam-2"></span>
+                      <span class="w-1 h-2.5 bg-amber-200/80 rounded-full steam-3"></span>
+                    </div>
+                    <span class="text-2xl">☕</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-semibold text-white text-sm sm:text-base">Did you have hot chocolate?</span>
+                      <span id="boostPill" class="hidden text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-pine-950">
+                        Holiday Boost Active!
+                      </span>
+                    </div>
+                    <p id="cocoaDesc" class="text-xs text-emerald-200/75 mt-0.5">
+                      Standard Mode: <span class="text-amber-300 font-semibold">17 energy units</span> per candy cane.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Yes / No Segmented Buttons -->
+                <div class="inline-flex rounded-xl bg-pine-900 p-1 border border-amber-400/25 self-start sm:self-center">
+                  <button
+                    type="button"
+                    id="cocoaNoBtn"
+                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-800 text-white shadow"
+                  >
+                    No
+                  </button>
+                  <button
+                    type="button"
+                    id="cocoaYesBtn"
+                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-emerald-200/75 hover:text-white"
+                  >
+                    Yes (+Boost)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="submit"
+                class="flex-1 sm:flex-initial px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-pine-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition transform active:scale-95"
+              >
+                <span>✨</span>
+                <span>Calculate &amp; Log Shift Report</span>
+              </button>
+
+              <button
+                type="button"
+                id="resetFormBtn"
+                class="px-4 py-3.5 rounded-xl bg-pine-950/70 hover:bg-pine-900 border border-amber-400/25 text-emerald-200 text-sm font-medium transition active:scale-95"
+              >
+                Clear Inputs
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Latest Workshop Shift Report Output Card -->
+        <section id="latestReportSection" class="workshop-card rounded-3xl p-6 sm:p-7 transition-all duration-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/20 pb-4 mb-5">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Live Telemetry &amp; Console Readout</span>
+              <h2 class="font-festive text-2xl sm:text-3xl text-white mt-0.5">Workshop Shift Report</h2>
+            </div>
+            <span id="reportTimestamp" class="text-xs font-mono text-emerald-200/70 bg-pine-950/70 px-3 py-1 rounded-full border border-amber-400/20">
+              Awaiting shift calculation...
+            </span>
+          </div>
+
+          <!-- 3 Visual Metric Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <!-- Total Toys Crafted -->
+            <div class="rounded-2xl bg-pine-950/75 border border-emerald-400/25 p-4 text-center">
+              <div class="text-xs uppercase tracking-wider text-emerald-300/80 font-semibold">Total Toys Crafted</div>
+              <div id="metricTotalToys" class="text-3xl sm:text-4xl font-bold text-white font-mono my-1.5">--</div>
+              <div id="metricToyBreakdown" class="text-xs text-emerald-200/65">Wooden + Plush</div>
+            </div>
+
+            <!-- Production Rate -->
+            <div class="rounded-2xl bg-pine-950/75 border border-amber-400/30 p-4 text-center">
+              <div class="text-xs uppercase tracking-wider text-amber-300/90 font-semibold">Production Rate</div>
+              <div id="metricRate" class="text-3xl sm:text-4xl font-bold text-amber-300 font-mono my-1.5">--</div>
+              <div class="text-xs text-emerald-200/65">toys / minute</div>
+            </div>
+
+            <!-- Elf Energy Level -->
+            <div class="rounded-2xl bg-pine-950/75 border border-crimson-500/35 p-4 text-center">
+              <div class="text-xs uppercase tracking-wider text-red-300 font-semibold">Elf Energy Level</div>
+              <div id="metricEnergy" class="text-3xl sm:text-4xl font-bold text-red-300 font-mono my-1.5">--</div>
+              <div id="metricEnergyMode" class="text-xs text-emerald-200/65">Energy Units</div>
+            </div>
+          </div>
+
+          <!-- Exact Python Console Output Block -->
+          <div class="rounded-2xl bg-pine-950 border border-amber-400/25 p-4 sm:p-5 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400/80 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                format_shift_report() Output
+              </span>
+              <button
+                type="button"
+                id="copyLatestReportBtn"
+                class="text-xs text-amber-300 hover:text-amber-200 font-medium px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 transition"
+              >
+                Copy Report
+              </button>
+            </div>
+            <pre id="consoleReportOutput" class="font-mono text-xs sm:text-sm text-amber-100 leading-relaxed overflow-x-auto whitespace-pre">=== WORKSHOP SHIFT REPORT ===
+Total Toys Crafted: --
+Production Rate: -- toys/min
+Elf Energy Level: --
+=============================</pre>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Menu Option 2 (Motivational Elf Message) & Menu Option 3 (Past Workshop Logs) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Menu Option 2: Motivational Elf Message Generator -->
+        <section class="workshop-card rounded-3xl p-6 sm:p-7 relative overflow-hidden">
+          <div class="flex items-center justify-between border-b border-amber-400/20 pb-4 mb-5">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Workshop Menu • Option 2</span>
+              <h2 class="font-festive text-2xl sm:text-3xl text-white mt-0.5">Motivational Elf Message</h2>
+            </div>
+            <span class="text-2xl sm:text-3xl">🔔</span>
+          </div>
+
+          <!-- Ornate Holiday Quote Scroll -->
+          <div class="rounded-2xl bg-gradient-to-br from-amber-100 via-amber-50 to-orange-100 text-pine-950 p-5 sm:p-6 border-2 border-amber-400 shadow-inner relative">
+            <div class="text-amber-700/40 font-serif text-4xl leading-none select-none">“</div>
+            <p id="elfQuoteText" class="font-festive text-2xl sm:text-3xl text-pine-900 text-center px-2 py-1 leading-snug">
+              Jingle all the way—you're crushing those toy quotas!
+            </p>
+            <div class="text-amber-700/40 font-serif text-4xl leading-none text-right select-none">”</div>
+            <div class="text-center mt-2">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-crimson-700 bg-amber-300/60 px-3 py-0.5 rounded-full">
+                North Pole Dispatch
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="newQuoteBtn"
+            class="mt-5 w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 border border-amber-300/40 text-white font-semibold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition transform active:scale-95"
+          >
+            <span>🎄</span>
+            <span>Ring Bell for Elf Motivation</span>
+          </button>
+        </section>
+
+        <!-- Menu Option 3: Past Workshop Logs (workshop_log.txt) -->
+        <section class="workshop-card rounded-3xl p-6 sm:p-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/20 pb-4 mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Workshop Menu • Option 3</span>
+              <h2 class="font-festive text-2xl sm:text-3xl text-white mt-0.5 flex items-center gap-2">
+                <span>Past Workshop Logs</span>
+                <span id="logCountBadge" class="text-xs font-mono bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full">0</span>
+              </h2>
+            </div>
+
+            <!-- View Switcher: Styled Cards vs Raw .txt -->
+            <div class="inline-flex rounded-lg bg-pine-950/80 p-1 border border-amber-400/20 text-xs">
+              <button type="button" id="viewCardsBtn" class="px-2.5 py-1 rounded-md bg-amber-400 text-pine-950 font-semibold transition">
+                Cards
+              </button>
+              <button type="button" id="viewRawBtn" class="px-2.5 py-1 rounded-md text-emerald-200/75 hover:text-white transition">
+                .txt Raw
+              </button>
+            </div>
+          </div>
+
+          <!-- Log Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <button
+              type="button"
+              id="downloadLogBtn"
+              class="px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95"
+            >
+              <span>📥</span>
+              <span>Download workshop_log.txt</span>
+            </button>
+
+            <button
+              type="button"
+              id="clearLogsBtn"
+              class="px-3 py-2 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-400/30 text-red-300 text-xs font-medium transition active:scale-95"
+            >
+              Clear Logs
+            </button>
+          </div>
+
+          <!-- Inline Confirmation Bar for Clearing Logs (No window.confirm used!) -->
+          <div id="clearConfirmBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-950/80 border border-red-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop">
+            <span class="text-xs text-red-100 font-medium">Erase all saved shift records from workshop_log.txt?</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="confirmClearYes" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">
+                Yes, Clear
+              </button>
+              <button type="button" id="confirmClearNo" class="px-3 py-1.5 rounded-lg bg-pine-900 text-emerald-200 text-xs">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <!-- Logs Display Area -->
+          <div id="logsContainer" class="max-h-[420px] overflow-y-auto pr-1 space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- VIEW 2: INTERACTIVE NORTH POLE SANTA TRACKER -->
+    <div id="santaTrackerView" class="hidden space-y-6 lg:space-y-8 animate-pop">
+
+      <!-- Top Telemetry & Christmas Eve Countdown Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Countdown / Flight Clock -->
+        <div class="workshop-card rounded-2xl p-4 border-amber-400/35 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-amber-300 font-semibold uppercase tracking-wider">
+            <span id="countdownLabel">Christmas Eve Launch</span>
+            <span>⏳</span>
+          </div>
+          <div id="christmasCountdown" class="font-mono text-xl sm:text-2xl font-bold text-white my-1.5">
+            --d --h --m --s
+          </div>
+          <div id="countdownSubtext" class="text-[11px] text-emerald-200/70">Dec 24 • 18:00 UTC Launch</div>
+        </div>
+
+        <!-- Current Location / Next Stop -->
+        <div class="workshop-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-emerald-300 font-semibold uppercase tracking-wider">
+            <span>Current Sector</span>
+            <span>🧭</span>
+          </div>
+          <div id="trackerCurrentStop" class="font-bold text-base sm:text-lg text-amber-200 my-1 truncate">
+            North Pole HQ
+          </div>
+          <div id="trackerNextStop" class="text-[11px] text-emerald-200/75 truncate">
+            Next: Tokyo, Japan
+          </div>
+        </div>
+
+        <!-- Altitude & Airspeed -->
+        <div class="workshop-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-sky-300 font-semibold uppercase tracking-wider">
+            <span>Altitude &amp; Speed</span>
+            <span>✨</span>
+          </div>
+          <div id="trackerSpeed" class="font-mono text-xl sm:text-2xl font-bold text-white my-1">
+            0 mph
+          </div>
+          <div id="trackerAltitude" class="text-[11px] font-mono text-emerald-200/75">
+            Alt: 0 ft (Runway 1)
+          </div>
+        </div>
+
+        <!-- Global Toys Delivered -->
+        <div class="workshop-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-amber-300 font-semibold uppercase tracking-wider">
+            <span>Global Toys Delivered</span>
+            <span>🎁</span>
+          </div>
+          <div id="trackerGlobalToys" class="font-mono text-xl sm:text-2xl font-bold text-amber-300 my-1">
+            0
+          </div>
+          <div id="trackerWorkshopBonus" class="text-[11px] text-emerald-200/75">
+            +0 from workshop shifts
+          </div>
+        </div>
+
+        <!-- Reindeer Energy & Rudolph Nose -->
+        <div class="workshop-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-red-300 font-semibold uppercase tracking-wider">
+            <span>Rudolph Beacon</span>
+            <span>🔴</span>
+          </div>
+          <div class="flex items-baseline gap-2 my-1">
+            <span id="trackerRudolphPct" class="font-mono text-xl sm:text-2xl font-bold text-red-300">100%</span>
+            <span class="text-xs text-emerald-200/70">Luminosity</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-pine-950 overflow-hidden border border-white/10">
+            <div id="trackerRudolphBar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-red-400 transition-all duration-500" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Radar Map + Flight Controls & Cargo Manifest -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- Interactive World Sleigh Radar Map (8 cols) -->
+        <section class="lg:col-span-8 workshop-card rounded-3xl p-5 sm:p-6 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-400/20 pb-4 mb-4">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-widest text-amber-400">NORAD-North Pole Satellite Uplink</span>
+              <h2 class="font-festive text-2xl sm:text-3xl text-white mt-0.5">Global Sleigh Radar Map</h2>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="toggleFlightSimBtn"
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-pine-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition active:scale-95"
+              >
+                <span id="simPlayIcon">▶️</span>
+                <span id="simPlayLabel">Simulate Sleigh Flight</span>
+              </button>
+
+              <button
+                type="button"
+                id="nextStopBtn"
+                class="px-3 py-2 rounded-xl bg-pine-950/80 hover:bg-pine-900 border border-amber-400/30 text-amber-200 text-xs font-semibold transition active:scale-95"
+                title="Jump to Next Stop"
+              >
+                ⏭️ Next Stop
+              </button>
+
+              <!-- Speed Selector -->
+              <div class="inline-flex rounded-xl bg-pine-950/80 p-1 border border-amber-400/25 text-xs font-mono">
+                <button type="button" data-speed="1" class="sim-speed-btn px-2 py-1 rounded-lg bg-amber-400 text-pine-950 font-bold">1x</button>
+                <button type="button" data-speed="5" class="sim-speed-btn px-2 py-1 rounded-lg text-emerald-200/75 hover:text-white">5x</button>
+                <button type="button" data-speed="20" class="sim-speed-btn px-2 py-1 rounded-lg text-emerald-200/75 hover:text-white">20x</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stylized Dark-Midnight & Golden-Grid World Radar SVG -->
+          <div id="radarViewport" class="relative rounded-2xl bg-[#030d09] border border-amber-400/35 overflow-hidden shadow-2xl select-none">
+
+            <!-- Top-Left Map Camera & Layer Controls HUD -->
+            <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex items-center rounded-xl bg-pine-950/90 backdrop-blur-md border border-amber-400/30 p-1 shadow-lg">
+                <button type="button" id="mapZoomInBtn" class="w-7 h-7 rounded-lg hover:bg-amber-400/20 text-amber-200 font-bold text-sm flex items-center justify-center transition" title="Zoom In">+</button>
+                <button type="button" id="mapZoomOutBtn" class="w-7 h-7 rounded-lg hover:bg-amber-400/20 text-amber-200 font-bold text-sm flex items-center justify-center transition" title="Zoom Out">−</button>
+                <button type="button" id="mapResetViewBtn" class="px-2 h-7 rounded-lg hover:bg-amber-400/20 text-emerald-200 font-mono text-[11px] flex items-center justify-center transition" title="Reset World View">100%</button>
+              </div>
+
+              <button
+                type="button"
+                id="toggleFollowSantaBtn"
+                class="px-3 py-1.5 rounded-xl bg-pine-950/90 backdrop-blur-md border border-amber-400/30 text-emerald-200 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-lg transition"
+                title="Auto-Center Camera on Santa's Sleigh"
+              >
+                <span>🎯</span>
+                <span id="followSantaLabel">Follow: Off</span>
+              </button>
+            </div>
+
+            <!-- Top-Right Layer Toggles & Live Coordinates HUD -->
+            <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5">
+              <div class="inline-flex items-center gap-1 rounded-xl bg-pine-950/90 backdrop-blur-md border border-amber-400/30 p-1 shadow-lg text-[11px]">
+                <button type="button" id="toggleNightLayerBtn" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-200 font-semibold transition">
+                  🌓 Night Shadow
+                </button>
+                <button type="button" id="toggleGridLayerBtn" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-200 font-semibold transition">
+                  🌐 Grid
+                </button>
+              </div>
+              <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-pine-950/85 border border-emerald-400/25 font-mono text-[10px] text-emerald-300 shadow">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="hudLiveCoords">LAT 90.00° N • LON 0.00° E</span>
+              </div>
+            </div>
+
+            <!-- Interactive SVG World Map Canvas (D3 Natural Earth / Equirectangular Geographically Accurate Map) -->
+            <svg id="santaRadarSvg" viewBox="0 0 1000 500" class="w-full h-auto block cursor-grab active:cursor-grabbing" role="img" aria-label="Interactive Geographically Accurate Santa Tracker World Radar">
+              <defs>
+                <!-- Deep Bathymetric Polar Ocean Gradient -->
+                <radialGradient id="radarOceanGrad" cx="50%" cy="42%" r="68%">
+                  <stop offset="0%" stop-color="#0f3c2b" />
+                  <stop offset="55%" stop-color="#061d14" />
+                  <stop offset="100%" stop-color="#020a07" />
+                </radialGradient>
+
+                <!-- Continental Landmass Emerald Terrain Gradient -->
+                <linearGradient id="landmassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1e6346" />
+                  <stop offset="50%" stop-color="#144731" />
+                  <stop offset="100%" stop-color="#0c2d1f" />
+                </linearGradient>
+
+                <!-- Highlighted Country Gradient -->
+                <linearGradient id="landmassHoverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#2a825d" />
+                  <stop offset="100%" stop-color="#165239" />
+                </linearGradient>
+
+                <!-- Completed Flight Trail Gradient -->
+                <linearGradient id="flightTrailGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ef4444" stop-opacity="0.7" />
+                  <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.98" />
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="1" />
+                </linearGradient>
+
+                <!-- Radar Sweep Gradient -->
+                <linearGradient id="radarSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#34d399" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Glow Filters -->
+                <filter id="goldGlow" x="-35%" y="-35%" width="170%" height="170%">
+                  <feGaussianBlur stdDeviation="2.6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+
+                <filter id="rudolphGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Pan/Zoom Camera Group -->
+              <g id="mapCameraGroup" transform="translate(0, 0) scale(1)">
+                <!-- Earth Sphere / Ocean Backdrop -->
+                <path id="mapSphereBackdrop" fill="url(#radarOceanGrad)" stroke="rgba(251, 191, 36, 0.25)" stroke-width="1.2" />
+
+                <!-- D3 Latitude & Longitude Graticule Layer -->
+                <g id="mapGraticuleLayer">
+                  <path id="d3GraticulePath" fill="none" stroke="rgba(251, 191, 36, 0.11)" stroke-width="0.65" />
+                  <path id="d3EquatorPath" fill="none" stroke="rgba(251, 191, 36, 0.32)" stroke-width="0.95" />
+                  <path id="d3ArcticPath" fill="none" stroke="rgba(125, 211, 252, 0.32)" stroke-width="0.9" stroke-dasharray="4 4" />
+                </g>
+
+                <!-- GEOGRAPHICALLY ACCURATE D3 WORLD COUNTRIES LAYER -->
+                <g id="d3WorldCountriesLayer"></g>
+
+                <!-- Dynamic Day / Night Terminator Shadow Polygon (Geodesic Solar Circle) -->
+                <path
+                  id="dayNightTerminator"
+                  fill="rgba(2, 8, 18, 0.54)"
+                  stroke="rgba(251, 191, 36, 0.32)"
+                  stroke-width="1.1"
+                  stroke-dasharray="4 4"
+                  pointer-events="none"
+                />
+
+                <!-- Twinkling City Lights Layer (Populated by JS) -->
+                <g id="twinklingCityLights" pointer-events="none"></g>
+
+                <!-- Planned Full Global Flight Route (Geodesic Great-Circle Arcs) -->
+                <path
+                  id="plannedRoutePath"
+                  fill="none"
+                  stroke="rgba(251, 191, 36, 0.42)"
+                  stroke-width="1.7"
+                  stroke-dasharray="5 5"
+                  class="flight-route-flow"
+                  pointer-events="none"
+                />
+
+                <!-- Completed Flight Trail (Glowing Gold-Red Geodesic Arcs) -->
+                <path
+                  id="completedRoutePath"
+                  fill="none"
+                  stroke="url(#flightTrailGrad)"
+                  stroke-width="3.0"
+                  stroke-linecap="round"
+                  filter="url(#goldGlow)"
+                  pointer-events="none"
+                />
+
+                <!-- 18 Global Checkpoint Pins Layer -->
+                <g id="radarCityPins"></g>
+
+                <!-- Detailed Animated Santa Sleigh & Rudolph Marker -->
+                <g id="santaSleighMarker" transform="translate(500, 35)" style="cursor: pointer;">
+                  <!-- Outer Radar Pulse & Rotating Sweep -->
+                  <circle r="22" fill="rgba(239, 68, 68, 0.22)" class="radar-ring" />
+                  <circle r="16" fill="none" stroke="rgba(251, 191, 36, 0.45)" stroke-width="0.9" stroke-dasharray="3 3" />
+                  <path d="M 0,0 L 16,-5 A 16,16 0 0,1 16,5 Z" fill="url(#radarSweepGrad)" class="radar-sweep-cone" />
+
+                  <!-- Rotatable Sleigh + Reindeer Silhouette -->
+                  <g id="sleighHeadingGroup" transform="rotate(0)">
+                    <line x1="-2" y1="0" x2="11" y2="0" stroke="#fde047" stroke-width="0.9" />
+                    <path d="M -11,3 L -3,3 L -1,-2 L -8,-2 L -10,1 Z" fill="#dc2626" stroke="#fef08a" stroke-width="0.8" />
+                    <path d="M -12,4.5 L -1,4.5 Q 1,4.5 1.5,3" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" />
+                    <ellipse cx="9" cy="0" rx="3" ry="1.6" fill="#92400e" />
+                    <circle cx="12.2" cy="-1.2" r="1.4" fill="#92400e" />
+                    <circle cx="14.2" cy="-1.2" r="1.7" fill="#ff2a2a" filter="url(#rudolphGlow)" />
+                  </g>
+
+                  <!-- Floating Telemetry Callsign Tag -->
+                  <g transform="translate(0, -17)">
+                    <rect x="-34" y="-8" width="68" height="12" rx="4" fill="rgba(4, 16, 11, 0.9)" stroke="#fbbf24" stroke-width="0.8" />
+                    <text y="0.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700" fill="#fde047">
+                      SLEIGH-01
+                    </text>
+                  </g>
+                </g>
+              </g>
+            </svg>
+
+            <!-- Selected City Stop Telemetry Bar -->
+            <div class="p-3.5 sm:px-5 sm:py-3.5 bg-pine-950/95 border-t border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 font-mono font-bold" id="selectedStopBadge">STOP #1</span>
+                <span class="font-bold text-white text-sm" id="selectedStopName">North Pole HQ</span>
+                <span class="text-emerald-200/70 font-mono text-[11px]" id="selectedStopCoords">(90.0° N, 0.0° E)</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-400/30 text-emerald-300 font-mono text-[10px]" id="selectedStopLocalTime">Local: 18:00 UTC</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-emerald-100/85">
+                <span id="selectedStopWeather">❄️ -28°C • Clear Aurora</span>
+                <span class="text-amber-300 font-mono font-semibold" id="selectedStopDeliveries">Launch Pad 1 Ready</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Route Timeline Scrubber Bar -->
+          <div class="mt-4 rounded-2xl bg-pine-950/80 border border-amber-400/25 p-3.5 sm:px-4">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-semibold text-amber-200 flex items-center gap-1.5">
+                <span>🧭</span>
+                <span>Interactive Flight Timeline Scrubber</span>
+              </span>
+              <span id="scrubberProgressLabel" class="font-mono text-emerald-300 font-semibold">0% • Stop 1 of 18</span>
+            </div>
+            <input
+              type="range"
+              id="flightTimelineSlider"
+              min="0"
+              max="17"
+              step="0.02"
+              value="0"
+              class="w-full santa-scrubber"
+              aria-label="Scrub Santa's Flight Progress"
+            />
+            <div class="flex justify-between text-[10px] font-mono text-emerald-200/55 mt-1.5">
+              <span>North Pole Launch</span>
+              <span>Asia &amp; Oceania</span>
+              <span>Europe &amp; Spain</span>
+              <span>Americas &amp; Tucson</span>
+              <span>Pacific Return</span>
+            </div>
+          </div>
+
+          <!-- Quick Stop Selector Pills -->
+          <div class="mt-4">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-200/65 mb-2">
+              Click any of the 18 global checkpoints to fly camera &amp; inspect telemetry:
+            </div>
+            <div id="cityStopButtons" class="flex flex-wrap gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Sleigh Cargo Manifest & Workshop Boost Panel (4 cols) -->
+        <div class="lg:col-span-4 space-y-6">
+
+          <!-- Sleigh Cargo Manifest (Synced with Mayson's Workshop Shifts) -->
+          <section class="workshop-card rounded-3xl p-6">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-4 mb-4">
+              <div>
+                <span class="text-xs font-mono uppercase tracking-widest text-amber-400">Workshop-to-Sleigh Link</span>
+                <h2 class="font-festive text-2xl sm:text-3xl text-white mt-0.5">Sleigh Cargo Manifest</h2>
+              </div>
+              <span class="text-2xl">📦</span>
+            </div>
+
+            <p class="text-xs text-emerald-100/80 leading-relaxed mb-4">
+              Every shift you calculate in the <span class="text-amber-300 font-semibold">Workshop Tab</span> automatically stocks Santa's sleigh cargo bay!
+            </p>
+
+            <!-- Cargo Breakdown Grid -->
+            <div class="space-y-3 mb-5">
+              <div class="rounded-2xl bg-pine-950/75 border border-amber-400/25 p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">🪵</span>
+                  <div>
+                    <div class="text-xs font-semibold text-amber-200">Wooden Toys Loaded</div>
+                    <div class="text-[11px] text-emerald-200/60">Hand-carved in workshop</div>
+                  </div>
+                </div>
+                <span id="cargoWoodenCount" class="font-mono text-lg font-bold text-white">0</span>
+              </div>
+
+              <div class="rounded-2xl bg-pine-950/75 border border-amber-400/25 p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">🧸</span>
+                  <div>
+                    <div class="text-xs font-semibold text-amber-200">Plush Toys Loaded</div>
+                    <div class="text-[11px] text-emerald-200/60">Stitched &amp; gift-wrapped</div>
+                  </div>
+                </div>
+                <span id="cargoPlushCount" class="font-mono text-lg font-bold text-white">0</span>
+              </div>
+
+              <div class="rounded-2xl bg-pine-950/75 border border-red-400/30 p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">🍬</span>
+                  <div>
+                    <div class="text-xs font-semibold text-red-300">Elf Energy Reserve</div>
+                    <div class="text-[11px] text-emerald-200/60">Powers sleigh magic boost</div>
+                  </div>
+                </div>
+                <span id="cargoEnergyCount" class="font-mono text-lg font-bold text-red-300">0 pts</span>
+              </div>
+            </div>
+
+            <!-- Boost Sleigh Button -->
+            <button
+              type="button"
+              id="boostSleighBtn"
+              class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-pine-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition transform active:scale-95"
+            >
+              <span>🚀</span>
+              <span>Boost Sleigh with Workshop Toys</span>
+            </button>
+          </section>
+
+          <!-- Live Sleigh Dispatch Feed -->
+          <section class="workshop-card rounded-3xl p-6">
+            <div class="flex items-center justify-between border-b border-amber-400/20 pb-3 mb-3">
+              <h3 class="font-festive text-2xl text-white">North Pole Dispatch Feed</h3>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <div id="dispatchFeedList" class="space-y-2.5 max-h-52 overflow-y-auto pr-1 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: NORTH POLE TOY CATCHER MINI-GAME -->
+    <div id="gameView" class="hidden space-y-6 animate-pop">
+      <div class="workshop-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-amber-400/20 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-amber-400">North Pole Arcade • Workshop Break</span>
+            <h2 class="font-festive text-3xl sm:text-4xl text-white mt-0.5">Sleigh Toy Catcher</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">
+              Catch falling wooden toys, plushies, and candy canes—dodge the coal! Points sync straight to Santa's Sleigh!
+            </p>
+          </div>
+
+          <!-- Game Scoreboard -->
+          <div class="flex items-center gap-3">
+            <div class="rounded-2xl bg-pine-950/80 border border-amber-400/30 px-4 py-2.5 text-center">
+              <div class="text-[10px] font-mono uppercase text-amber-300">Score</div>
+              <div id="gameScoreDisplay" class="font-mono text-xl sm:text-2xl font-bold text-white">0</div>
+            </div>
+            <div class="rounded-2xl bg-pine-950/80 border border-emerald-400/30 px-4 py-2.5 text-center">
+              <div class="text-[10px] font-mono uppercase text-emerald-300">High Score</div>
+              <div id="gameHighScoreDisplay" class="font-mono text-xl sm:text-2xl font-bold text-amber-300">0</div>
+            </div>
+            <div class="rounded-2xl bg-pine-950/80 border border-red-400/30 px-4 py-2.5 text-center">
+              <div class="text-[10px] font-mono uppercase text-red-300">Lives</div>
+              <div id="gameLivesDisplay" class="text-base sm:text-lg font-bold text-red-300">❤️❤️❤️</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Game Canvas Container -->
+        <div id="gameCanvasWrapper" class="relative w-full rounded-2xl overflow-hidden border-2 border-amber-400/40 bg-[#04120c] shadow-2xl">
+          <canvas id="toyGameCanvas" class="block w-full h-[360px] sm:h-[420px] touch-none"></canvas>
+
+          <!-- Overlay Screen (Start / Game Over) -->
+          <div id="gameOverlay" class="absolute inset-0 bg-pine-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+            <div class="text-5xl mb-3">🛷</div>
+            <h3 id="gameOverlayTitle" class="font-festive text-3xl sm:text-4xl text-amber-300 mb-2">Ready to Catch Toys?</h3>
+            <p id="gameOverlaySubtitle" class="text-xs sm:text-sm text-emerald-100/85 max-w-md mb-5">
+              Move your mouse, drag your finger, or use the Left/Right arrow keys to steer Santa's sleigh!
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 text-xs font-mono text-amber-200 bg-pine-900/80 border border-amber-400/25 px-4 py-2 rounded-xl mb-5">
+              <span>🪵 Wooden +10</span>
+              <span>🧸 Plush +15</span>
+              <span>🍬 Candy Cane +25</span>
+              <span class="text-red-300">🪨 Coal -1 Life</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Outside Canvas (Centered Row) -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            id="gameLeftBtn"
+            class="px-5 py-3 rounded-2xl bg-pine-950/90 hover:bg-pine-900 border-2 border-amber-400/40 text-amber-200 font-bold text-sm shadow-lg active:scale-95 select-none transition"
+          >
+            ◀️ Move Left
+          </button>
+
+          <button
+            type="button"
+            id="startGameBtn"
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-pine-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 border border-amber-200 active:scale-95 transition"
+          >
+            🎮 Start Toy Catcher
+          </button>
+
+          <button
+            type="button"
+            id="gameRightBtn"
+            class="px-5 py-3 rounded-2xl bg-pine-950/90 hover:bg-pine-900 border-2 border-amber-400/40 text-amber-200 font-bold text-sm shadow-lg active:scale-95 select-none transition"
+          >
+            Move Right ▶️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: SPECIAL CHRISTMAS MESSAGE PAGE -->
+    <div id="specialMessageView" class="hidden animate-pop">
+      <div class="max-w-3xl mx-auto">
+        <section class="workshop-card workshop-card-glow rounded-3xl p-7 sm:p-10 md:p-12 relative overflow-hidden">
+          <div class="candy-stripe h-2 w-full absolute top-0 left-0"></div>
+
+          <!-- Decorative Corner Holly & Stars -->
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-crimson-600 to-crimson-700 border-2 border-amber-300/70 shadow-lg text-3xl mb-4">
+              🎄
+            </div>
+            <div class="text-xs font-mono uppercase tracking-widest text-amber-400">From Mayson • Holiday Dedication</div>
+            <h2 class="font-festive text-4xl sm:text-5xl text-amber-300 mt-1 drop-shadow">
+              A Special Christmas Message
+            </h2>
+          </div>
+
+          <!-- Parchment Letter Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 text-pine-950 p-6 sm:p-9 border-2 border-amber-400 shadow-2xl relative">
+            <div class="flex items-center justify-between text-amber-700/60 text-xs font-mono uppercase tracking-wider border-b border-amber-400/40 pb-3 mb-5">
+              <span>North Pole Express • Special Delivery</span>
+              <span>December 25</span>
+            </div>
+
+            <div class="space-y-5 text-base sm:text-lg leading-relaxed text-pine-900 font-medium">
+              <p class="font-festive text-2xl sm:text-3xl text-crimson-700">
+                Merry Christmas, Roxxane,
+              </p>
+
+              <p>
+                Merry Christmas to the person in my life who took me in—<span class="font-bold text-crimson-700">Roxxane</span>. I appreciate everything you’ve done for me. I’m truly grateful, even though I don’t show it all the time; just know I love you.
+              </p>
+
+              <p>
+                And to <span class="font-bold text-pine-800">Annabella</span>, <span class="font-bold text-pine-800">Matilda</span>, <span class="font-bold text-pine-800">Rosey</span>, and <span class="font-bold text-pine-800">Adalina</span>—Merry Christmas! I hope you get lots of good presents from Santa this year!
+              </p>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs uppercase tracking-wider text-amber-800/75 font-semibold">With love &amp; holiday cheer,</div>
+                <div class="font-festive text-3xl text-crimson-700">Mayson ❤️</div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-3 py-1 rounded-full bg-crimson-600/15 text-crimson-800 border border-crimson-600/30 text-xs font-bold">Roxxane</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-700/15 text-emerald-900 border border-emerald-700/30 text-xs font-semibold">Annabella</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-700/15 text-emerald-900 border border-emerald-700/30 text-xs font-semibold">Matilda</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-700/15 text-emerald-900 border border-emerald-700/30 text-xs font-semibold">Rosey</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-700/15 text-emerald-900 border border-emerald-700/30 text-xs font-semibold">Adalina</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <a
+              href="https://www.amazon.com/registries/gl/guest-view/28EF0DCCMHNZD?ref_=cm_sw_r_cp_ud_ggr-subnav-share_GW82JRWNMSDGP68HYKTS"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="sendHolidaySparkleBtn"
+              class="px-6 py-3 rounded-2xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 border border-amber-300/50 text-white font-semibold text-sm shadow-lg flex items-center gap-2 transition active:scale-95"
+            >
+              <span>✨</span>
+              <span>Send Christmas Cheer to the Family</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-xs text-emerald-200/60 pb-6">
+      <p>North Pole Workshop Systems • Built for Mayson's Elf Efficiency Enhancer • Powered by Peppermint &amp; Cocoa</p>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: End Shift / Exit the Workshop (Menu Option 4) -->
+  <div id="exitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine-950/85 backdrop-blur-md">
+    <div class="workshop-card workshop-card-glow max-w-md w-full rounded-3xl p-7 text-center relative overflow-hidden animate-pop">
+      <div class="candy-stripe h-1.5 w-full absolute top-0 left-0"></div>
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-4xl mb-4">
+        ☕
+      </div>
+      <h3 class="font-festive text-3xl sm:text-4xl text-amber-300 mb-2">Workshop Shift Complete!</h3>
+      <p class="text-base sm:text-lg text-white font-medium leading-relaxed mb-5">
+        "Great shift today! May your cocoa stay warm. Goodbye!"
+      </p>
+
+      <!-- Session Summary Pill -->
+      <div class="rounded-2xl bg-pine-950/80 border border-amber-400/25 p-4 mb-6 text-sm space-y-1.5">
+        <div class="flex justify-between text-emerald-200/80">
+          <span>Shifts Logged Today:</span>
+          <span id="summaryShiftCount" class="font-mono font-bold text-amber-300">0</span>
+        </div>
+        <div class="flex justify-between text-emerald-200/80">
+          <span>Total Toys Crafted:</span>
+          <span id="summaryTotalToys" class="font-mono font-bold text-emerald-300">0</span>
+        </div>
+        <div class="flex justify-between text-emerald-200/80">
+          <span>Total Elf Energy Earned:</span>
+          <span id="summaryTotalEnergy" class="font-mono font-bold text-red-300">0</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="clockBackInBtn"
+        class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-pine-950 font-bold text-sm sm:text-base shadow-lg transition active:scale-95"
+      >
+        🎄 Clock Back Into Workshop
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Python Source Code Viewer -->
+  <div id="codeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine-950/85 backdrop-blur-md">
+    <div class="workshop-card max-w-3xl w-full rounded-3xl p-6 sm:p-7 max-h-[88vh] flex flex-col animate-pop">
+      <div class="flex items-center justify-between border-b border-amber-400/20 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Updated Python Script</span>
+          <h3 class="font-festive text-2xl sm:text-3xl text-white">elf_efficiency_enhancer.py</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="copyPythonCodeBtn"
+            class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-pine-950 text-xs font-bold transition"
+          >
+            Copy Code
+          </button>
+          <button
+            type="button"
+            id="closeCodeModalBtn"
+            class="px-3 py-2 rounded-xl bg-pine-950 hover:bg-pine-900 border border-amber-400/30 text-amber-200 text-xs font-semibold transition"
+          >
+            ✕ Close
+          </button>
+        </div>
+      </div>
+      <pre id="pythonSourceBlock" class="flex-1 overflow-y-auto rounded-2xl bg-pine-950 border border-amber-400/20 p-4 font-mono text-xs text-emerald-100 leading-relaxed whitespace-pre"></pre>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 10. SANTA TRACKER ENGINE (D3 Accurate World Atlas, Geodesic Arcs & Camera)
+    // =========================================================================
+    const STORAGE_KEY = "mayson_elf_workshop_logs_v1";
+    const ELF_MESSAGES = [
+      "Jingle all the way—you're crushing those toy quotas!",
+      "Powered by peppermint and pure holiday cheer!",
+      "Santa's sleigh won't pack itself—keep up the magic!",
+      "A candy cane a day keeps the Grinch away!",
+      "Top-tier craftsmanship! Even Bernard the Head Elf is impressed!",
+      "Drink more cocoa and keep Jack Frost from nipping at your nose!"
+    ];
+    const UPDATED_PYTHON_CODE = `# PROJECT: ELF EFFICIENCY ENHANCER (PYTHON EDITION)
+# Name: mayson
+import random
+
+ELF_MESSAGES = [
+    "Jingle all the way—you're crushing those toy quotas!",
+    "Powered by peppermint and pure holiday cheer!",
+    "Santa's sleigh won't pack itself—keep up the magic!",
+    "A candy cane a day keeps the Grinch away!",
+    "Top-tier craftsmanship! Even Bernard the Head Elf is impressed!",
+    "Drink more cocoa and keep Jack Frost from nipping at your nose!",
+]
+
+def calculate_toy_total(wooden, plush):
+    return wooden + plush
+
+def calculate_wrapping_rate(total_toys, minutes):
+    return round(total_toys / minutes, 2)
+
+def calculate_elf_energy(candy_canes, boost_mode):
+    return candy_canes * (28 if boost_mode else 17)
+
+def get_random_elf_message():
+    return random.choice(ELF_MESSAGES)`;
+
+    let workshopLogs = [];
+    let boostMode = false;
+    let logViewMode = "cards";
+    let lastQuoteIndex = 0;
+
+    function calculateToyTotal(wooden, plush) {
+      return wooden + plush;
+    }
+
+    // D3 Natural Earth Projection fitted cleanly to 1000x500 SVG viewport
+    const mapProjection = typeof d3 !== "undefined"
+      ? d3.geoNaturalEarth1().scale(182).translate([500, 255])
+      : null;
+    const geoPathGenerator = mapProjection ? d3.geoPath().projection(mapProjection) : null;
+
+    function geoToSvg(lat, lon) {
+      if (mapProjection) {
+        const projected = mapProjection([lon, lat]);
+        if (projected && !Number.isNaN(projected[0]) && !Number.isNaN(projected[1])) {
+          return { x: Number(projected[0].toFixed(1)), y: Number(projected[1].toFixed(1)) };
+        }
+      }
+      const x = ((lon + 180) / 360) * 1000;
+      const y = ((90 - lat) / 180) * 500;
+      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+    }
+
+    const RAW_STOPS = [
+      { id: 1, name: "North Pole HQ", lat: 84.5, lon: 0.0, localTime: "18:00 UTC", weather: "❄️ -29°C • Aurora Borealis", deliveredBase: 0, note: "Launch Pad 1 • Reindeer Pre-Flight" },
+      { id: 2, name: "Provideniya, Siberia", lat: 64.43, lon: 173.23, localTime: "06:00 +12", weather: "🌨️ -22°C • Arctic Tailwind", deliveredBase: 145000000, note: "First Christmas Eve deliveries!" },
+      { id: 3, name: "Auckland, New Zealand", lat: -36.85, lon: 174.76, localTime: "07:00 NZDT", weather: "🌙 19°C • Southern Cross Clear", deliveredBase: 410000000, note: "Sky Tower flyby & beach stockings" },
+      { id: 4, name: "Sydney, Australia", lat: -33.87, lon: 151.21, localTime: "05:00 AEDT", weather: "✨ 22°C • Harbour Breeze", deliveredBase: 820000000, note: "Opera House & Harbour Bridge sweep" },
+      { id: 5, name: "Tokyo, Japan", lat: 35.68, lon: 139.69, localTime: "03:00 JST", weather: "❄️ 3°C • Mount Fuji Starlight", deliveredBase: 1490000000, note: "Tokyo Skytree high-speed pass" },
+      { id: 6, name: "Beijing & Seoul", lat: 39.90, lon: 116.41, localTime: "02:00 CST", weather: "🌨️ -4°C • Crisp Winter Sky", deliveredBase: 2380000000, note: "Great Wall & Han River corridor" },
+      { id: 7, name: "Singapore", lat: 1.35, lon: 103.82, localTime: "02:00 SGT", weather: "🌴 27°C • Tropical Night", deliveredBase: 2960000000, note: "Marina Bay Sands light show" },
+      { id: 8, name: "Mumbai, India", lat: 19.08, lon: 72.88, localTime: "23:30 IST", weather: "🌙 24°C • Arabian Sea Glow", deliveredBase: 3890000000, note: "Gateway of India chimney run" },
+      { id: 9, name: "Dubai, UAE", lat: 25.20, lon: 55.27, localTime: "22:00 GST", weather: "✨ 20°C • Desert Starlight", deliveredBase: 4320000000, note: "Cleared Burj Khalifa spire!" },
+      { id: 10, name: "Cairo, Egypt", lat: 30.04, lon: 31.24, localTime: "20:00 EET", weather: "🌙 15°C • Clear Nile Skies", deliveredBase: 4860000000, note: "Great Pyramids of Giza flyby" },
+      { id: 11, name: "Paris, France", lat: 48.86, lon: 2.35, localTime: "19:00 CET", weather: "🌫️ 4°C • Eiffel Tower Sparkle", deliveredBase: 5310000000, note: "Croissants & warm milk for Dasher" },
+      { id: 12, name: "London, UK", lat: 51.51, lon: -0.13, localTime: "18:00 GMT", weather: "🌧️ 5°C • Thames Mist", deliveredBase: 5680000000, note: "Big Ben & London Eye orbit" },
+      { id: 13, name: "Madrid, Spain", lat: 40.42, lon: -3.70, localTime: "19:00 CET", weather: "✨ 7°C • Iberian Starlight", deliveredBase: 6020000000, note: "Puerta del Sol & churros with chocolate!" },
+      { id: 14, name: "Rio de Janeiro, Brazil", lat: -22.91, lon: -43.17, localTime: "15:00 BRT", weather: "🌴 26°C • Copacabana Breeze", deliveredBase: 6490000000, note: "Sugarloaf Mountain low pass" },
+      { id: 15, name: "New York City, USA", lat: 40.71, lon: -74.01, localTime: "13:00 EST", weather: "❄️ -1°C • Rockefeller Tree Glow", deliveredBase: 6950000000, note: "Empire State beacon spotted" },
+      { id: 16, name: "Groveport & Columbus, OH", lat: 39.85, lon: -82.88, localTime: "13:00 EST", weather: "❄️ -3°C • Buckeye Snow Flurries", deliveredBase: 7210000000, note: "VIP Delivery for Mayson's Workshop!" },
+      { id: 17, name: "Tucson, Arizona", lat: 32.22, lon: -110.97, localTime: "11:00 MST", weather: "🌵 14°C • Sonoran Desert Clear", deliveredBase: 7450000000, note: "Saguaro cactus flyby & desert tamales!" },
+      { id: 18, name: "Honolulu, Hawaii", lat: 21.31, lon: -157.86, localTime: "08:00 HST", weather: "🌺 24°C • Pacific Trade Winds", deliveredBase: 7650000000, note: "Final Pacific sweep before North Pole!" }
+    ];
+
+    const SLEIGH_STOPS = RAW_STOPS.map(stop => {
+      const pt = geoToSvg(stop.lat, stop.lon);
+      const latDir = stop.lat >= 0 ? "N" : "S";
+      const lonDir = stop.lon >= 0 ? "E" : "W";
+      return {
+        ...stop,
+        x: pt.x,
+        y: pt.y,
+        coords: `${Math.abs(stop.lat).toFixed(2)}° ${latDir}, ${Math.abs(stop.lon).toFixed(2)}° ${lonDir}`
+      };
+    });
+
+    const MAJOR_CITY_LIGHTS = [
+      { lat: 35.68, lon: 139.69 }, { lat: 37.57, lon: 126.98 }, { lat: 39.90, lon: 116.41 },
+      { lat: 31.23, lon: 121.47 }, { lat: 22.32, lon: 114.17 }, { lat: 1.35, lon: 103.82 },
+      { lat: 19.08, lon: 72.88 },  { lat: 28.61, lon: 77.21 },  { lat: 25.20, lon: 55.27 },
+      { lat: 30.04, lon: 31.24 },  { lat: 55.76, lon: 37.62 },  { lat: 41.01, lon: 28.98 },
+      { lat: 48.86, lon: 2.35 },   { lat: 51.51, lon: -0.13 },  { lat: 52.52, lon: 13.40 },
+      { lat: 40.42, lon: -3.70 },  { lat: -33.87, lon: 151.21 },{ lat: -37.81, lon: 144.96 },
+      { lat: -23.55, lon: -46.63 },{ lat: -34.60, lon: -58.38 },{ lat: 40.71, lon: -74.01 },
+      { lat: 39.85, lon: -82.88 }, { lat: 41.88, lon: -87.63 }, { lat: 34.05, lon: -118.24 },
+      { lat: 43.65, lon: -79.38 }, { lat: 19.43, lon: -99.13 }, { lat: -26.20, lon: 28.05 },
+      { lat: 32.22, lon: -110.97 },{ lat: 21.31, lon: -157.86 }
+    ];
+
+    let activeMainTab = "workshop";
+    let simRunning = false;
+    let simSpeed = 1;
+    let flightProgress = 0;
+    let inspectedStopIndex = 0;
+    let extraBoostToys = 0;
+    let simAnimationFrame = null;
+    let lastSimTimestamp = null;
+    let isLiveChristmasFlight = false;
+
+    // Map Camera Pan / Zoom / Layer State
+    let mapZoom = 1;
+    let mapPanX = 0;
+    let mapPanY = 0;
+    let followSantaCamera = false;
+    let showNightLayer = true;
+    let showGridLayer = true;
+    let isDraggingMap = false;
+    let dragStartClientX = 0;
+    let dragStartClientY = 0;
+    let dragStartPanX = 0;
+    let dragStartPanY = 0;
+
+    function applyMapCameraTransform() {
+      const group = document.getElementById("mapCameraGroup");
+      if (!group) return;
+      const maxPanX = 1000 * (mapZoom - 1);
+      const maxPanY = 500 * (mapZoom - 1);
+      mapPanX = Math.max(-maxPanX, Math.min(0, mapPanX));
+      mapPanY = Math.max(-maxPanY, Math.min(0, mapPanY));
+      group.setAttribute("transform", `translate(${mapPanX.toFixed(1)}, ${mapPanY.toFixed(1)}) scale(${mapZoom.toFixed(2)})`);
+      const resetBtn = document.getElementById("mapResetViewBtn");
+      if (resetBtn) resetBtn.textContent = `${Math.round(mapZoom * 100)}%`;
+    }
+
+    function centerCameraOnSvgPoint(svgX, svgY, targetZoom = mapZoom) {
+      mapZoom = Math.max(1, Math.min(4.5, targetZoom));
+      mapPanX = 500 - svgX * mapZoom;
+      mapPanY = 250 - svgY * mapZoom;
+      applyMapCameraTransform();
+    }
+
+    function updateDayNightTerminator() {
+      const terminatorEl = document.getElementById("dayNightTerminator");
+      if (!terminatorEl) return;
+      if (!showNightLayer || !geoPathGenerator || typeof d3 === "undefined") {
+        terminatorEl.style.display = "none";
+        return;
+      }
+      terminatorEl.style.display = "block";
+
+      // Compute geographically true spherical night hemisphere centered opposite the sun
+      const progressRatio = flightProgress / (SLEIGH_STOPS.length - 1);
+      const antiSolarLon = 170 - progressRatio * 340;
+      const antiSolarLat = 23.4; // December Solstice winter declination (northern hemisphere night)
+      const nightCircle = d3.geoCircle().center([antiSolarLon, antiSolarLat]).radius(90)();
+      terminatorEl.setAttribute("d", geoPathGenerator(nightCircle) || "");
+    }
+
+    function calculateWrappingRate(totalToys, minutes) {
+      return Number((totalToys / minutes).toFixed(2));
+    }
+
+    function calculateElfEnergy(candyCanes, isBoostMode) {
+      return isBoostMode ? candyCanes * 28 : candyCanes * 17;
+    }
+
+    function getRandomElfMessage() {
+      if (ELF_MESSAGES.length <= 1) return ELF_MESSAGES[0];
+      let nextIdx = Math.floor(Math.random() * ELF_MESSAGES.length);
+      if (nextIdx === lastQuoteIndex) {
+        nextIdx = (nextIdx + 1) % ELF_MESSAGES.length;
+      }
+      lastQuoteIndex = nextIdx;
+      return ELF_MESSAGES[nextIdx];
+    }
+
+    function formatShiftReport(total, rate, energy) {
+      return (
+        "=== WORKSHOP SHIFT REPORT ===\n" +
+        `Total Toys Crafted: ${total}\n` +
+        `Production Rate: ${rate} toys/min\n` +
+        `Elf Energy Level: ${energy}\n` +
+        "============================="
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = "🎄") {
+      const banner = document.getElementById("toastBanner");
+      const msgEl = document.getElementById("toastMessage");
+      const iconEl = document.getElementById("toastIcon");
+      if (!banner || !msgEl || !iconEl) return;
+
+      msgEl.textContent = message;
+      iconEl.textContent = icon;
+      banner.classList.remove("hidden");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3400);
+    }
+
+    function copyTextToClipboard(text, successMessage = "Copied to clipboard!") {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMessage, "📋");
+      } catch (err) {
+        showToast("Unable to copy automatically.", "⚠️");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function validateWholeNumberInput(inputEl, errorEl, allowZero = true) {
+      const raw = inputEl.value.trim();
+      if (raw === "") {
+        errorEl.textContent = "Jingle bells! Please enter a valid whole number.";
+        errorEl.classList.remove("hidden");
+        inputEl.classList.add("border-red-400");
+        return null;
+      }
+      const num = Number(raw);
+      if (!Number.isInteger(num) || Number.isNaN(num)) {
+        errorEl.textContent = "Jingle bells! Please enter a valid whole number.";
+        errorEl.classList.remove("hidden");
+        inputEl.classList.add("border-red-400");
+        return null;
+      }
+      if (num < 0 || (num === 0 && !allowZero)) {
+        errorEl.textContent = "Oh tinsel! Please enter a positive whole number.";
+        errorEl.classList.remove("hidden");
+        inputEl.classList.add("border-red-400");
+        return null;
+      }
+      errorEl.classList.add("hidden");
+      inputEl.classList.remove("border-red-400");
+      return num;
+    }
+
+    function setCocoaBoost(enabled) {
+      boostMode = Boolean(enabled);
+      const yesBtn = document.getElementById("cocoaYesBtn");
+      const noBtn = document.getElementById("cocoaNoBtn");
+      const cocoaCard = document.getElementById("cocoaCard");
+      const boostPill = document.getElementById("boostPill");
+      const cocoaDesc = document.getElementById("cocoaDesc");
+      const steamContainer = document.getElementById("steamContainer");
+      const headerCocoaBadge = document.getElementById("headerCocoaBadge");
+      const headerCocoaText = document.getElementById("headerCocoaText");
+
+      if (boostMode) {
+        yesBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-400 text-pine-950 shadow";
+        noBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-emerald-200/75 hover:text-white";
+        cocoaCard.classList.add("border-amber-400", "bg-amber-950/25");
+        boostPill.classList.remove("hidden");
+        steamContainer.classList.remove("hidden");
+        cocoaDesc.innerHTML = 'Holiday Boost Mode: <span class="text-amber-300 font-bold">28 energy units</span> per candy cane!';
+        headerCocoaBadge.classList.add("border-amber-400", "bg-amber-500/15");
+        headerCocoaText.textContent = "Holiday Boost (28 pts/cane)";
+      } else {
+        noBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-800 text-white shadow";
+        yesBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-emerald-200/75 hover:text-white";
+        cocoaCard.classList.remove("border-amber-400", "bg-amber-950/25");
+        boostPill.classList.add("hidden");
+        steamContainer.classList.add("hidden");
+        cocoaDesc.innerHTML = 'Standard Mode: <span class="text-amber-300 font-semibold">17 energy units</span> per candy cane.';
+        headerCocoaBadge.classList.remove("border-amber-400", "bg-amber-500/15");
+        headerCocoaText.textContent = "Standard (17 pts/cane)";
+      }
+    }
+
+    function loadLogsFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) workshopLogs = parsed;
+        }
+      } catch (e) {
+        workshopLogs = [];
+      }
+    }
+
+    function saveLogsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(workshopLogs));
+      } catch (e) {
+        // Ignore storage quota errors in restricted embeds
+      }
+    }
+
+    function renderWorkshopLogs() {
+      const container = document.getElementById("logsContainer");
+      const countBadge = document.getElementById("logCountBadge");
+      if (!container || !countBadge) return;
+
+      countBadge.textContent = workshopLogs.length;
+
+      if (workshopLogs.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-pine-950/60 border border-dashed border-amber-400/25 p-6 text-center text-xs sm:text-sm text-emerald-200/65">
+            No workshop logs found yet. Calculate a shift on the left to record your first entry in <span class="font-mono text-amber-300">workshop_log.txt</span>!
+          </div>
+        `;
+        return;
+      }
+
+      if (logViewMode === "raw") {
+        const rawText = workshopLogs.map(item => item.reportText).join("\n\n");
+        container.innerHTML = `
+          <pre class="rounded-2xl bg-pine-950 border border-amber-400/25 p-4 font-mono text-xs text-amber-100 leading-relaxed whitespace-pre-wrap overflow-x-auto">${escapeHtml(rawText)}</pre>
+        `;
+        return;
+      }
+
+      container.innerHTML = "";
+      [...workshopLogs].reverse().forEach((entry, revIdx) => {
+        const shiftNumber = workshopLogs.length - revIdx;
+        const card = document.createElement("div");
+        card.className = "rounded-2xl bg-pine-950/75 border border-amber-400/25 p-4 space-y-2.5 animate-pop";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-mono font-bold text-amber-300">Shift #${shiftNumber}</span>
+            <span class="font-mono text-[11px] text-emerald-200/60">${escapeHtml(entry.timestamp || "")}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center bg-pine-900/70 rounded-xl p-2.5 border border-white/5">
+            <div>
+              <div class="text-[10px] uppercase text-emerald-300/75">Toys</div>
+              <div class="font-mono font-bold text-sm text-white">${entry.total}</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase text-amber-300/80">Rate</div>
+              <div class="font-mono font-bold text-sm text-amber-300">${entry.rate}/m</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase text-red-300/80">Energy</div>
+              <div class="font-mono font-bold text-sm text-red-300">${entry.energy}</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-emerald-200/75">
+            <span>🪵 ${entry.wooden} • 🧸 ${entry.plush} • ⏱️ ${entry.minutes}m</span>
+            <span class="${entry.boostMode ? "text-amber-300 font-semibold" : "text-emerald-200/60"}">
+              ${entry.boostMode ? "☕ Cocoa Boost" : "🍬 Standard"}
+            </span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 2. SNOWFALL CANVAS & CHRISTMAS STRING LIGHTS
+    // =========================================================================
+    let snowEnabled = true;
+    let snowflakes = [];
+
+    function resizeSnowCanvas() {
+      const canvas = document.getElementById("snowCanvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSnowflakes() {
+      const canvas = document.getElementById("snowCanvas");
+      if (!canvas) return;
+      const count = Math.min(95, Math.floor((canvas.width * canvas.height) / 16000));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.6 + 1,
+        speedY: Math.random() * 1.1 + 0.45,
+        drift: (Math.random() - 0.5) * 0.5,
+        opacity: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function animateSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (snowEnabled) {
+        for (const flake of snowflakes) {
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+          ctx.fill();
+
+          flake.y += flake.speedY;
+          flake.x += flake.drift;
+
+          if (flake.y > canvas.height) {
+            flake.y = -5;
+            flake.x = Math.random() * canvas.width;
+          }
+          if (flake.x > canvas.width) flake.x = 0;
+          if (flake.x < 0) flake.x = canvas.width;
+        }
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeSnowCanvas();
+      initSnowflakes();
+    });
+
+    function buildStringLights() {
+      const container = document.getElementById("stringLights");
+      if (!container) return;
+      const colors = ["bulb-red", "bulb-gold", "bulb-green", "bulb-blue"];
+      const bulbCount = Math.max(12, Math.min(36, Math.floor(window.innerWidth / 42)));
+      container.innerHTML = "";
+      for (let i = 0; i < bulbCount; i++) {
+        const bulb = document.createElement("span");
+        bulb.className = `light-bulb ${colors[i % colors.length]}`;
+        container.appendChild(bulb);
+      }
+    }
+
+    function switchMainTab(tabName) {
+      activeMainTab = tabName;
+      const views = {
+        workshop: document.getElementById("workshopView"),
+        tracker: document.getElementById("santaTrackerView"),
+        game: document.getElementById("gameView"),
+        message: document.getElementById("specialMessageView")
+      };
+      const tabs = {
+        workshop: document.getElementById("navWorkshopTab"),
+        tracker: document.getElementById("navTrackerTab"),
+        game: document.getElementById("navGameTab"),
+        message: document.getElementById("navMessageTab")
+      };
+
+      const activeClass = "flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-pine-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition";
+      const inactiveClass = "flex-1 sm:flex-initial px-4 sm:px-5 py-2.5 rounded-xl text-emerald-100 hover:text-white hover:bg-white/5 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+
+      Object.keys(views).forEach(key => {
+        if (views[key]) views[key].classList.toggle("hidden", key !== tabName);
+        if (tabs[key]) tabs[key].className = key === tabName ? activeClass : inactiveClass;
+      });
+
+      if (tabName === "tracker") {
+        syncCargoManifest();
+        updateRadarVisuals();
+      } else if (tabName === "game") {
+        resizeToyGameCanvas();
+        drawToyGameFrame();
+      }
+    }
+
+    function syncCargoManifest() {
+      let totalWooden = 0;
+      let totalPlush = 0;
+      let totalEnergy = 0;
+
+      for (const entry of workshopLogs) {
+        totalWooden += Number(entry.wooden) || 0;
+        totalPlush += Number(entry.plush) || 0;
+        totalEnergy += Number(entry.energy) || 0;
+      }
+
+      const woodenEl = document.getElementById("cargoWoodenCount");
+      const plushEl = document.getElementById("cargoPlushCount");
+      const energyEl = document.getElementById("cargoEnergyCount");
+
+      if (woodenEl) woodenEl.textContent = (totalWooden + extraBoostToys).toLocaleString();
+      if (plushEl) plushEl.textContent = totalPlush.toLocaleString();
+      if (energyEl) energyEl.textContent = `${totalEnergy.toLocaleString()} pts`;
+    }
+
+    function getInterpolatedSleighState(progress) {
+      const maxIdx = SLEIGH_STOPS.length - 1;
+      const clamped = Math.max(0, Math.min(maxIdx, progress));
+      const idx = Math.floor(clamped);
+      const frac = clamped - idx;
+      const current = SLEIGH_STOPS[idx];
+      const next = SLEIGH_STOPS[Math.min(maxIdx, idx + 1)];
+
+      let lat = current.lat + (next.lat - current.lat) * frac;
+      let lon = current.lon + (next.lon - current.lon) * frac;
+
+      // Use spherical great-circle interpolation (d3.geoInterpolate) when available
+      if (typeof d3 !== "undefined" && idx < maxIdx) {
+        const interp = d3.geoInterpolate([current.lon, current.lat], [next.lon, next.lat])(frac);
+        lon = interp[0];
+        lat = interp[1];
+      }
+
+      const pt = geoToSvg(lat, lon);
+      const nextPt = geoToSvg(next.lat, next.lon);
+      const headingDeg = (Math.atan2(nextPt.y - pt.y, nextPt.x - pt.x) * 180) / Math.PI;
+      const delivered = Math.round(current.deliveredBase + (next.deliveredBase - current.deliveredBase) * frac);
+
+      return { idx, frac, current, next, x: pt.x, y: pt.y, lat, lon, headingDeg, delivered };
+    }
+
+    function buildGeodesicRoutePath(lonLatPairs) {
+      if (!lonLatPairs || lonLatPairs.length < 2) return "";
+      if (geoPathGenerator) {
+        return geoPathGenerator({
+          type: "LineString",
+          coordinates: lonLatPairs
+        }) || "";
+      }
+      const pts = lonLatPairs.map(([lon, lat]) => geoToSvg(lat, lon));
+      return "M " + pts.map(p => `${p.x},${p.y}`).join(" L ");
+    }
+
+    function buildCurvedRoutePath(points) {
+      if (!points || points.length === 0) return "";
+      let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+      for (let i = 1; i < points.length; i++) {
+        d += ` L ${points[i].x.toFixed(1)},${points[i].y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    async function initRadarMapElements() {
+      // Render Natural Earth Sphere Backdrop & Latitude/Longitude Graticules via D3
+      if (geoPathGenerator && typeof d3 !== "undefined") {
+        const sphereEl = document.getElementById("mapSphereBackdrop");
+        if (sphereEl) sphereEl.setAttribute("d", geoPathGenerator({ type: "Sphere" }) || "");
+
+        const gratEl = document.getElementById("d3GraticulePath");
+        if (gratEl) gratEl.setAttribute("d", geoPathGenerator(d3.geoGraticule10()) || "");
+
+        const eqEl = document.getElementById("d3EquatorPath");
+        if (eqEl) {
+          eqEl.setAttribute("d", geoPathGenerator({
+            type: "LineString",
+            coordinates: [[-180, 0], [-90, 0], [0, 0], [90, 0], [180, 0]]
+          }) || "");
+        }
+
+        const arcEl = document.getElementById("d3ArcticPath");
+        if (arcEl) {
+          arcEl.setAttribute("d", geoPathGenerator({
+            type: "LineString",
+            coordinates: [[-180, 66.5], [-90, 66.5], [0, 66.5], [90, 66.5], [180, 66.5]]
+          }) || "");
+        }
+
+        // Fetch and render real TopoJSON world countries atlas
+        const countriesGroup = document.getElementById("d3WorldCountriesLayer");
+        if (countriesGroup && typeof topojson !== "undefined") {
+          try {
+            const resp = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json");
+            const worldData = await resp.json();
+            const countries = topojson.feature(worldData, worldData.objects.countries).features;
+
+            countriesGroup.innerHTML = "";
+            countries.forEach(feature => {
+              const pathD = geoPathGenerator(feature);
+              if (!pathD) return;
+              const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              p.setAttribute("d", pathD);
+              p.setAttribute("fill", "url(#landmassGrad)");
+              p.setAttribute("stroke", "rgba(52, 211, 153, 0.45)");
+              p.setAttribute("stroke-width", "0.55");
+              p.setAttribute("stroke-linejoin", "round");
+              p.style.transition = "fill 0.2s ease";
+
+              const countryName = feature.properties && feature.properties.name ? feature.properties.name : "Global Territory";
+              p.addEventListener("mouseenter", () => {
+                p.setAttribute("fill", "url(#landmassHoverGrad)");
+                const hud = document.getElementById("hudLiveCoords");
+                if (hud) hud.textContent = `SECTOR: ${countryName.toUpperCase()}`;
+              });
+              p.addEventListener("mouseleave", () => {
+                p.setAttribute("fill", "url(#landmassGrad)");
+                updateRadarVisuals();
+              });
+              countriesGroup.appendChild(p);
+            });
+          } catch (err) {
+            // Graceful fallback if offline
+          }
+        }
+      }
+
+      // Populate twinkling city lights
+      const lightsGroup = document.getElementById("twinklingCityLights");
+      if (lightsGroup) {
+        lightsGroup.innerHTML = "";
+        MAJOR_CITY_LIGHTS.forEach((city, idx) => {
+          const pt = geoToSvg(city.lat, city.lon);
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", pt.x);
+          dot.setAttribute("cy", pt.y);
+          dot.setAttribute("r", "1.5");
+          dot.setAttribute("fill", "#fde047");
+          dot.setAttribute("class", "city-light-twinkle");
+          dot.style.animationDelay = `${(idx % 7) * 0.4}s`;
+          lightsGroup.appendChild(dot);
+        });
+      }
+
+      // Draw full planned geodesic route path
+      const plannedPathEl = document.getElementById("plannedRoutePath");
+      if (plannedPathEl) {
+        plannedPathEl.setAttribute("d", buildGeodesicRoutePath(SLEIGH_STOPS.map(s => [s.lon, s.lat])));
+      }
+
+      // Populate SVG checkpoint pins & bottom selector buttons
+      const pinsGroup = document.getElementById("radarCityPins");
+      const btnContainer = document.getElementById("cityStopButtons");
+      if (pinsGroup) pinsGroup.innerHTML = "";
+      if (btnContainer) btnContainer.innerHTML = "";
+
+      SLEIGH_STOPS.forEach((stop, idx) => {
+        if (pinsGroup) {
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("transform", `translate(${stop.x}, ${stop.y})`);
+          g.style.cursor = "pointer";
+
+          const isVip = stop.name.includes("Groveport") || stop.name.includes("Spain") || stop.name.includes("Tucson");
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("r", isVip ? "3.8" : "2.7");
+          circle.setAttribute("fill", isVip ? "#ef4444" : "#fbbf24");
+          circle.setAttribute("stroke", "#ffffff");
+          circle.setAttribute("stroke-width", "0.9");
+
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("y", "-5.5");
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-family", "Inter, sans-serif");
+          label.setAttribute("font-size", isVip ? "7.0" : "5.8");
+          label.setAttribute("font-weight", isVip ? "700" : "500");
+          label.setAttribute("fill", isVip ? "#fde047" : "rgba(255,255,255,0.85)");
+          label.textContent = stop.name.split(",")[0];
+
+          g.appendChild(circle);
+          g.appendChild(label);
+          g.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectStopCheckpoint(idx, true);
+          });
+          pinsGroup.appendChild(g);
+        }
+
+        if (btnContainer) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-2.5 py-1 rounded-lg bg-pine-950/85 hover:bg-amber-400/20 border border-amber-400/25 text-[11px] text-emerald-100 hover:text-amber-200 font-medium transition";
+          btn.textContent = `#${stop.id} ${stop.name.split(",")[0]}`;
+          btn.addEventListener("click", () => {
+            flightProgress = idx;
+            selectStopCheckpoint(idx, true);
+            updateRadarVisuals();
+          });
+          btnContainer.appendChild(btn);
+        }
+      });
+
+      selectStopCheckpoint(0, false);
+      updateRadarVisuals();
+      addDispatchMessage("North Pole NORAD Satellite Atlas online. 18 geodesic checkpoints calibrated.");
+    }
+
+    function updateSelectedStopPanel(stopIdx) {
+      const stop = SLEIGH_STOPS[stopIdx] || SLEIGH_STOPS[0];
+      const badgeEl = document.getElementById("selectedStopBadge");
+      const nameEl = document.getElementById("selectedStopName");
+      const coordsEl = document.getElementById("selectedStopCoords");
+      const timeEl = document.getElementById("selectedStopLocalTime");
+      const weatherEl = document.getElementById("selectedStopWeather");
+      const delivEl = document.getElementById("selectedStopDeliveries");
+
+      if (badgeEl) badgeEl.textContent = `STOP #${stop.id}`;
+      if (nameEl) nameEl.textContent = stop.name;
+      if (coordsEl) coordsEl.textContent = `(${stop.coords})`;
+      if (timeEl) timeEl.textContent = `Local: ${stop.localTime}`;
+      if (weatherEl) weatherEl.textContent = stop.weather;
+      if (delivEl) delivEl.textContent = stop.note;
+    }
+
+    function addDispatchMessage(message) {
+      const feed = document.getElementById("dispatchFeedList");
+      if (!feed) return;
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const item = document.createElement("div");
+      item.className = "rounded-xl bg-pine-950/80 border border-amber-400/20 p-2.5 text-emerald-100/90 animate-pop";
+      item.innerHTML = `<span class="font-mono text-[10px] text-amber-300 mr-1.5">[${now}]</span>${escapeHtml(message)}`;
+      feed.prepend(item);
+      while (feed.children.length > 14) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function updateRadarVisuals() {
+      const state = getInterpolatedSleighState(flightProgress);
+      const marker = document.getElementById("santaSleighMarker");
+      const headingGroup = document.getElementById("sleighHeadingGroup");
+      if (marker) {
+        marker.setAttribute("transform", `translate(${state.x.toFixed(1)}, ${state.y.toFixed(1)})`);
+      }
+      if (headingGroup && state.idx < SLEIGH_STOPS.length - 1) {
+        headingGroup.setAttribute("transform", `rotate(${state.headingDeg.toFixed(1)})`);
+      }
+
+      // Update completed route arc
+      const completedPoints = SLEIGH_STOPS.slice(0, state.idx + 1).map(s => ({ x: s.x, y: s.y }));
+      completedPoints.push({ x: state.x, y: state.y });
+      const completedPathEl = document.getElementById("completedRoutePath");
+      if (completedPathEl) {
+        completedPathEl.setAttribute("d", buildCurvedRoutePath(completedPoints));
+      }
+
+      // Update live coordinates HUD
+      const latDir = state.lat >= 0 ? "N" : "S";
+      const lonDir = state.lon >= 0 ? "E" : "W";
+      const hudCoords = document.getElementById("hudLiveCoords");
+      if (hudCoords) {
+        hudCoords.textContent = `LAT ${Math.abs(state.lat).toFixed(2)}° ${latDir} • LON ${Math.abs(state.lon).toFixed(2)}° ${lonDir}`;
+      }
+
+      // Update telemetry bar & mini nav ticker
+      const curSectorEl = document.getElementById("trackerCurrentStop");
+      const nextSectorEl = document.getElementById("trackerNextStop");
+      const speedEl = document.getElementById("trackerSpeed");
+      const altEl = document.getElementById("trackerAltitude");
+      const navLocEl = document.getElementById("navMiniLocation");
+
+      const inFlight = simRunning || flightProgress > 0;
+      if (curSectorEl) curSectorEl.textContent = state.current.name;
+      if (nextSectorEl) {
+        nextSectorEl.textContent = state.idx < SLEIGH_STOPS.length - 1
+          ? `Next: ${state.next.name}`
+          : "Mission Complete • Returning Home";
+      }
+      if (speedEl) speedEl.textContent = inFlight ? `${(3180 + simSpeed * 240).toLocaleString()} mph` : "0 mph";
+      if (altEl) altEl.textContent = inFlight ? "Alt: 42,500 ft (Mach 4.8)" : "Alt: 0 ft (Runway 1)";
+      if (navLocEl) {
+        navLocEl.textContent = inFlight
+          ? `En route: ${state.current.name}`
+          : `${state.current.name} (Pre-Flight)`;
+      }
+
+      // Workshop bonus toys calculation
+      let workshopToys = extraBoostToys;
+      for (const entry of workshopLogs) {
+        workshopToys += Number(entry.total) || 0;
+      }
+      const globalToysEl = document.getElementById("trackerGlobalToys");
+      const bonusToysEl = document.getElementById("trackerWorkshopBonus");
+      if (globalToysEl) globalToysEl.textContent = (state.delivered + workshopToys).toLocaleString();
+      if (bonusToysEl) bonusToysEl.textContent = `+${workshopToys.toLocaleString()} from workshop shifts & games`;
+
+      // Update timeline slider & progress text
+      const slider = document.getElementById("flightTimelineSlider");
+      const progressLabel = document.getElementById("scrubberProgressLabel");
+      const pct = Math.round((flightProgress / (SLEIGH_STOPS.length - 1)) * 100);
+      if (slider) slider.value = flightProgress.toFixed(2);
+      if (progressLabel) progressLabel.textContent = `${pct}% • Stop ${state.idx + 1} of ${SLEIGH_STOPS.length}`;
+
+      updateDayNightTerminator();
+
+      if (followSantaCamera) {
+        centerCameraOnSvgPoint(state.x, state.y, Math.max(1.8, mapZoom));
+      }
+    }
+
+    function selectStopCheckpoint(stopIdx, panCamera = true) {
+      inspectedStopIndex = Math.max(0, Math.min(SLEIGH_STOPS.length - 1, stopIdx));
+      updateSelectedStopPanel(inspectedStopIndex);
+      if (panCamera) {
+        const target = SLEIGH_STOPS[inspectedStopIndex];
+        centerCameraOnSvgPoint(target.x, target.y, Math.max(1.6, mapZoom));
+      }
+    }
+
+    function stepFlightSimulation(timestamp) {
+      if (!simRunning) return;
+      if (!lastSimTimestamp) lastSimTimestamp = timestamp;
+      const dt = (timestamp - lastSimTimestamp) / 1000;
+      lastSimTimestamp = timestamp;
+
+      const prevStopIdx = Math.floor(flightProgress);
+      flightProgress += dt * 0.25 * simSpeed;
+
+      if (flightProgress >= SLEIGH_STOPS.length - 1) {
+        flightProgress = SLEIGH_STOPS.length - 1;
+        simRunning = false;
+        document.getElementById("simPlayIcon").textContent = "🔄";
+        document.getElementById("simPlayLabel").textContent = "Replay Sleigh Flight";
+        addDispatchMessage("Santa has completed all 18 stops and returned safely to North Pole HQ!");
+        showToast("Santa completed his global flight!", "🎅");
+      } else {
+        const newStopIdx = Math.floor(flightProgress);
+        if (newStopIdx > prevStopIdx) {
+          const arrivedStop = SLEIGH_STOPS[newStopIdx];
+          selectStopCheckpoint(newStopIdx, false);
+          addDispatchMessage(`Sleigh arrived over ${arrivedStop.name} — ${arrivedStop.note}`);
+        }
+      }
+
+      updateRadarVisuals();
+      if (simRunning) {
+        simAnimationFrame = requestAnimationFrame(stepFlightSimulation);
+      }
+    }
+
+    function updateChristmasCountdown() {
+      const countdownEl = document.getElementById("christmasCountdown");
+      const labelEl = document.getElementById("countdownLabel");
+      const subtextEl = document.getElementById("countdownSubtext");
+      const simBtn = document.getElementById("toggleFlightSimBtn");
+      const nextBtn = document.getElementById("nextStopBtn");
+      const scrubber = document.getElementById("flightTimelineSlider");
+      if (!countdownEl) return;
+
+      const now = new Date();
+      const targetYear = now.getUTCFullYear();
+      const launchDate = new Date(Date.UTC(targetYear, 11, 24, 18, 0, 0));
+      const returnDate = new Date(Date.UTC(targetYear, 11, 25, 18, 0, 0));
+
+      // Check if Santa is currently flying live (Dec 24 18:00 UTC – Dec 25 18:00 UTC)
+      if (now >= launchDate && now <= returnDate) {
+        if (!isLiveChristmasFlight) {
+          isLiveChristmasFlight = true;
+          simRunning = false;
+          if (simAnimationFrame) cancelAnimationFrame(simAnimationFrame);
+          addDispatchMessage("LIVE FLIGHT MODE ACTIVATED! Santa has launched from the North Pole!");
+        }
+
+        // Hide simulation controls during the real Christmas Eve flight
+        if (simBtn) simBtn.classList.add("hidden");
+        if (nextBtn) nextBtn.classList.add("hidden");
+        if (scrubber) scrubber.disabled = true;
+
+        const elapsedRatio = (now - launchDate) / (returnDate - launchDate);
+        flightProgress = Math.max(0, Math.min(SLEIGH_STOPS.length - 1, elapsedRatio * (SLEIGH_STOPS.length - 1)));
+
+        if (labelEl) labelEl.textContent = "🎅 Live Flight Status";
+        countdownEl.textContent = "IN FLIGHT LIVE";
+        countdownEl.classList.add("text-emerald-300");
+        if (subtextEl) subtextEl.textContent = `Tracking live • ${Math.round(elapsedRatio * 100)}% complete`;
+
+        updateRadarVisuals();
+        return;
+      }
+
+      // Outside the live window: restore simulation controls & count down to next launch
+      if (isLiveChristmasFlight) {
+        isLiveChristmasFlight = false;
+        countdownEl.classList.remove("text-emerald-300");
+      }
+      if (simBtn) simBtn.classList.remove("hidden");
+      if (nextBtn) nextBtn.classList.remove("hidden");
+      if (scrubber) scrubber.disabled = false;
+
+      let nextLaunch = launchDate;
+      if (now > returnDate) {
+        nextLaunch = new Date(Date.UTC(targetYear + 1, 11, 24, 18, 0, 0));
+      }
+      const diff = Math.max(0, nextLaunch - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      if (labelEl) labelEl.textContent = "Christmas Eve Launch";
+      if (subtextEl) subtextEl.textContent = "Dec 24 • 18:00 UTC Launch";
+      countdownEl.textContent = `${days}d ${String(hours).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+    }
+
+    // =========================================================================
+    // 11. APPLICATION BOOTSTRAP & EVENT WIRING
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      // Visual atmosphere setup
+      resizeSnowCanvas();
+      initSnowflakes();
+      animateSnow();
+      buildStringLights();
+      window.addEventListener("resize", buildStringLights);
+
+      // Load saved logs & render
+      loadLogsFromStorage();
+      renderWorkshopLogs();
+      syncCargoManifest();
+
+      // Populate Python source modal
+      const pyBlock = document.getElementById("pythonSourceBlock");
+      if (pyBlock) pyBlock.textContent = UPDATED_PYTHON_CODE;
+
+      // Cocoa Boost Mode buttons
+      document.getElementById("cocoaYesBtn").addEventListener("click", () => setCocoaBoost(true));
+      document.getElementById("cocoaNoBtn").addEventListener("click", () => setCocoaBoost(false));
+
+      // Shift Production Form Submission (Menu Option 1)
+      document.getElementById("shiftForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const wooden = validateWholeNumberInput(document.getElementById("woodenToys"), document.getElementById("woodenError"), true);
+        const plush = validateWholeNumberInput(document.getElementById("plushToys"), document.getElementById("plushError"), true);
+        const minutes = validateWholeNumberInput(document.getElementById("minutesWorked"), document.getElementById("minutesError"), false);
+        const candyCanes = validateWholeNumberInput(document.getElementById("candyCanes"), document.getElementById("candyError"), true);
+
+        if (wooden === null || plush === null || minutes === null || candyCanes === null) {
+          showToast("Check the highlighted shift inputs!", "⚠️");
+          return;
+        }
+
+        const total = calculateToyTotal(wooden, plush);
+        const rate = calculateWrappingRate(total, minutes);
+        const energy = calculateElfEnergy(candyCanes, boostMode);
+        const reportText = formatShiftReport(total, rate, energy);
+        const timestamp = new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+        // Update Live Telemetry Readout
+        document.getElementById("metricTotalToys").textContent = total;
+        document.getElementById("metricToyBreakdown").textContent = `${wooden} Wooden + ${plush} Plush`;
+        document.getElementById("metricRate").textContent = rate;
+        document.getElementById("metricEnergy").textContent = energy;
+        document.getElementById("metricEnergyMode").textContent = boostMode ? "Holiday Boost (28x)" : "Standard Mode (17x)";
+        document.getElementById("reportTimestamp").textContent = `Logged: ${timestamp}`;
+        document.getElementById("consoleReportOutput").textContent = reportText;
+
+        // Save to workshop logs
+        workshopLogs.push({ wooden, plush, minutes, candyCanes, boostMode, total, rate, energy, reportText, timestamp });
+        saveLogsToStorage();
+        renderWorkshopLogs();
+        syncCargoManifest();
+        updateRadarVisuals();
+
+        showToast(`Shift logged! +${total} toys added to workshop & sleigh!`, "🎁");
+      });
+
+      // Reset Shift Form
+      document.getElementById("resetFormBtn").addEventListener("click", () => {
+        document.getElementById("shiftForm").reset();
+        ["woodenError", "plushError", "minutesError", "candyError"].forEach(id => {
+          document.getElementById(id).classList.add("hidden");
+        });
+        ["woodenToys", "plushToys", "minutesWorked", "candyCanes"].forEach(id => {
+          document.getElementById(id).classList.remove("border-red-400");
+        });
+        setCocoaBoost(false);
+      });
+
+      // Copy Latest Report
+      document.getElementById("copyLatestReportBtn").addEventListener("click", () => {
+        const text = document.getElementById("consoleReportOutput").textContent;
+        copyTextToClipboard(text, "Shift report copied!");
+      });
+
+      // Motivational Elf Message (Menu Option 2)
+      document.getElementById("newQuoteBtn").addEventListener("click", () => {
+        document.getElementById("elfQuoteText").textContent = getRandomElfMessage();
+      });
+
+      // Past Workshop Logs Controls (Menu Option 3)
+      document.getElementById("viewCardsBtn").addEventListener("click", () => {
+        logViewMode = "cards";
+        document.getElementById("viewCardsBtn").className = "px-2.5 py-1 rounded-md bg-amber-400 text-pine-950 font-semibold transition";
+        document.getElementById("viewRawBtn").className = "px-2.5 py-1 rounded-md text-emerald-200/75 hover:text-white transition";
+        renderWorkshopLogs();
+      });
+
+      document.getElementById("viewRawBtn").addEventListener("click", () => {
+        logViewMode = "raw";
+        document.getElementById("viewRawBtn").className = "px-2.5 py-1 rounded-md bg-amber-400 text-pine-950 font-semibold transition";
+        document.getElementById("viewCardsBtn").className = "px-2.5 py-1 rounded-md text-emerald-200/75 hover:text-white transition";
+        renderWorkshopLogs();
+      });
+
+      document.getElementById("downloadLogBtn").addEventListener("click", () => {
+        const content = workshopLogs.length > 0
+          ? workshopLogs.map(item => item.reportText).join("\n\n")
+          : "No workshop logs recorded yet.";
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "workshop_log.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Downloaded workshop_log.txt!", "📥");
+      });
+
+      document.getElementById("clearLogsBtn").addEventListener("click", () => {
+        document.getElementById("clearConfirmBox").classList.remove("hidden");
+      });
+      document.getElementById("confirmClearNo").addEventListener("click", () => {
+        document.getElementById("clearConfirmBox").classList.add("hidden");
+      });
+      document.getElementById("confirmClearYes").addEventListener("click", () => {
+        workshopLogs = [];
+        saveLogsToStorage();
+        renderWorkshopLogs();
+        syncCargoManifest();
+        document.getElementById("clearConfirmBox").classList.add("hidden");
+        showToast("Workshop logs cleared.", "🧹");
+      });
+
+      // Header Controls (Snow Toggle, End Shift Modal, Python Code Modal)
+      document.getElementById("toggleSnowBtn").addEventListener("click", () => {
+        snowEnabled = !snowEnabled;
+        document.getElementById("snowBtnLabel").textContent = snowEnabled ? "Snow: On" : "Snow: Off";
+      });
+
+      document.getElementById("endShiftBtn").addEventListener("click", () => {
+        let toys = 0;
+        let energy = 0;
+        for (const item of workshopLogs) {
+          toys += Number(item.total) || 0;
+          energy += Number(item.energy) || 0;
+        }
+        document.getElementById("summaryShiftCount").textContent = workshopLogs.length;
+        document.getElementById("summaryTotalToys").textContent = toys;
+        document.getElementById("summaryTotalEnergy").textContent = energy;
+        document.getElementById("exitModal").classList.remove("hidden");
+      });
+
+      document.getElementById("clockBackInBtn").addEventListener("click", () => {
+        document.getElementById("exitModal").classList.add("hidden");
+      });
+
+      document.getElementById("openCodeModalBtn").addEventListener("click", () => {
+        document.getElementById("codeModal").classList.remove("hidden");
+      });
+      document.getElementById("closeCodeModalBtn").addEventListener("click", () => {
+        document.getElementById("codeModal").classList.add("hidden");
+      });
+
+      // Navigation Tab Listeners
+      document.getElementById("navWorkshopTab").addEventListener("click", () => switchMainTab("workshop"));
+      document.getElementById("navTrackerTab").addEventListener("click", () => switchMainTab("tracker"));
+      document.getElementById("navGameTab").addEventListener("click", () => switchMainTab("game"));
+      document.getElementById("navMessageTab").addEventListener("click", () => switchMainTab("message"));
+
+      // Special Message Cheer Button
+      document.getElementById("sendHolidaySparkleBtn").addEventListener("click", () => {
+        showToast("Opening Christmas Gift Registry for the family! ❤️🎄", "🎁");
+      });
+
+      // Initialize Toy Catcher Game
+      initToyCatcherGame();
+
+      // Initialize Santa Tracker & Controls
+      initRadarMapElements();
+      updateChristmasCountdown();
+      setInterval(updateChristmasCountdown, 1000);
+      updateRadarVisuals();
+
+      document.getElementById("toggleFlightSimBtn").addEventListener("click", () => {
+        if (flightProgress >= SLEIGH_STOPS.length - 1 && !simRunning) {
+          flightProgress = 0;
+        }
+        simRunning = !simRunning;
+        document.getElementById("simPlayIcon").textContent = simRunning ? "⏸️" : "▶️";
+        document.getElementById("simPlayLabel").textContent = simRunning ? "Pause Flight" : "Simulate Sleigh Flight";
+        if (simRunning) {
+          lastSimTimestamp = null;
+          simAnimationFrame = requestAnimationFrame(stepFlightSimulation);
+        } else if (simAnimationFrame) {
+          cancelAnimationFrame(simAnimationFrame);
+        }
+      });
+
+      document.getElementById("nextStopBtn").addEventListener("click", () => {
+        const nextIdx = (Math.floor(flightProgress) + 1) % SLEIGH_STOPS.length;
+        flightProgress = nextIdx;
+        selectStopCheckpoint(nextIdx, true);
+        updateRadarVisuals();
+      });
+
+      document.querySelectorAll(".sim-speed-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          simSpeed = Number(btn.dataset.speed) || 1;
+          document.querySelectorAll(".sim-speed-btn").forEach(b => {
+            b.className = "sim-speed-btn px-2 py-1 rounded-lg text-emerald-200/75 hover:text-white";
+          });
+          btn.className = "sim-speed-btn px-2 py-1 rounded-lg bg-amber-400 text-pine-950 font-bold";
+        });
+      });
+
+      document.getElementById("flightTimelineSlider").addEventListener("input", (e) => {
+        flightProgress = Number(e.target.value) || 0;
+        selectStopCheckpoint(Math.floor(flightProgress), false);
+        updateRadarVisuals();
+      });
+
+      document.getElementById("boostSleighBtn").addEventListener("click", () => {
+        extraBoostToys += 25;
+        syncCargoManifest();
+        updateRadarVisuals();
+        addDispatchMessage("Workshop turbo-boost loaded +25 extra toys into Santa's sleigh!");
+        showToast("+25 bonus toys loaded onto Santa's Sleigh!", "🚀");
+      });
+
+      // Map Zoom / Pan / Layer Controls
+      document.getElementById("mapZoomInBtn").addEventListener("click", () => {
+        mapZoom = Math.min(4.5, mapZoom + 0.4);
+        applyMapCameraTransform();
+      });
+      document.getElementById("mapZoomOutBtn").addEventListener("click", () => {
+        mapZoom = Math.max(1, mapZoom - 0.4);
+        applyMapCameraTransform();
+      });
+      document.getElementById("mapResetViewBtn").addEventListener("click", () => {
+        mapZoom = 1;
+        mapPanX = 0;
+        mapPanY = 0;
+        followSantaCamera = false;
+        document.getElementById("followSantaLabel").textContent = "Follow: Off";
+        applyMapCameraTransform();
+      });
+
+      document.getElementById("toggleFollowSantaBtn").addEventListener("click", () => {
+        followSantaCamera = !followSantaCamera;
+        document.getElementById("followSantaLabel").textContent = followSantaCamera ? "Follow: On" : "Follow: Off";
+        if (followSantaCamera) updateRadarVisuals();
+      });
+
+      document.getElementById("toggleNightLayerBtn").addEventListener("click", (e) => {
+        showNightLayer = !showNightLayer;
+        e.currentTarget.classList.toggle("bg-amber-400/20", showNightLayer);
+        updateDayNightTerminator();
+      });
+
+      document.getElementById("toggleGridLayerBtn").addEventListener("click", (e) => {
+        showGridLayer = !showGridLayer;
+        e.currentTarget.classList.toggle("bg-amber-400/20", showGridLayer);
+        const grid = document.getElementById("mapGraticuleLayer");
+        if (grid) grid.style.display = showGridLayer ? "block" : "none";
+      });
+
+      // Drag-to-pan & Mouse-wheel zoom on Radar SVG
+      const radarSvg = document.getElementById("santaRadarSvg");
+      if (radarSvg) {
+        radarSvg.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const rect = radarSvg.getBoundingClientRect();
+          const cursorSvgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000;
+          const cursorSvgY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 500;
+          const oldZoom = mapZoom;
+          const delta = e.deltaY < 0 ? 0.3 : -0.3;
+          mapZoom = Math.max(1, Math.min(4.5, mapZoom + delta));
+          mapPanX = cursorSvgX - ((cursorSvgX - mapPanX) / oldZoom) * mapZoom;
+          mapPanY = cursorSvgY - ((cursorSvgY - mapPanY) / oldZoom) * mapZoom;
+          applyMapCameraTransform();
+        }, { passive: false });
+
+        radarSvg.addEventListener("mousedown", (e) => {
+          if (mapZoom <= 1) return;
+          isDraggingMap = true;
+          dragStartClientX = e.clientX;
+          dragStartClientY = e.clientY;
+          dragStartPanX = mapPanX;
+          dragStartPanY = mapPanY;
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!isDraggingMap) return;
+          const rect = radarSvg.getBoundingClientRect();
+          const scaleRatio = 1000 / Math.max(1, rect.width);
+          mapPanX = dragStartPanX + (e.clientX - dragStartClientX) * scaleRatio;
+          mapPanY = dragStartPanY + (e.clientY - dragStartClientY) * scaleRatio;
+          applyMapCameraTransform();
+        });
+        window.addEventListener("mouseup", () => {
+          isDraggingMap = false;
+        });
+      }
+
+      document.getElementById("copyPythonCodeBtn").addEventListener("click", () => {
+        copyTextToClipboard(UPDATED_PYTHON_CODE, "Updated Python code copied!");
+      });
+    });
+
+    // =========================================================================
+    // 11. NORTH POLE TOY CATCHER MINI-GAME ENGINE
+    // =========================================================================
+    let gameActive = false;
+    let gameScore = 0;
+    let gameHighScore = 0;
+    let gameLives = 3;
+    let sleighX = 0.5; // Normalized 0..1
+    let fallingItems = [];
+    let gameParticles = [];
+    let lastSpawnTime = 0;
+    let gameAnimId = null;
+    let keysPressed = { left: false, right: false };
+
+    const GAME_ITEM_TYPES = [
+      { emoji: "🪵", points: 10, bad: false, speed: 2.3 },
+      { emoji: "🧸", points: 15, bad: false, speed: 2.7 },
+      { emoji: "🎁", points: 20, bad: false, speed: 3.1 },
+      { emoji: "🍬", points: 25, bad: false, speed: 3.5 },
+      { emoji: "🪨", points: 0,  bad: true,  speed: 3.0 }
+    ];
+
+    function resizeToyGameCanvas() {
+      const canvas = document.getElementById("toyGameCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    function updateGameHud() {
+      document.getElementById("gameScoreDisplay").textContent = gameScore;
+      document.getElementById("gameHighScoreDisplay").textContent = gameHighScore;
+      document.getElementById("gameLivesDisplay").textContent = gameLives > 0 ? "❤️".repeat(gameLives) : "💔";
+    }
+
+    function spawnGameParticles(x, y, color) {
+      for (let i = 0; i < 10; i++) {
+        gameParticles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 5,
+          vy: (Math.random() - 0.8) * 5,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function drawToyGameFrame() {
+      const canvas = document.getElementById("toyGameCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      if (w === 0 || h === 0) return;
+
+      // Night sky background
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#04150e");
+      grad.addColorStop(1, "#0b2e20");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle snowy ground
+      ctx.fillStyle = "#e2f8ee";
+      ctx.fillRect(0, h - 18, w, 18);
+
+      // Draw Falling Items
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const item of fallingItems) {
+        ctx.fillText(item.emoji, item.x, item.y);
+      }
+
+      // Draw Sparkle Particles
+      for (const p of gameParticles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw Player Sleigh
+      const sleighWidth = Math.min(96, w * 0.16);
+      const sx = sleighX * (w - sleighWidth) + sleighWidth / 2;
+      const sy = h - 34;
+
+      // Sleigh runners & body
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx - sleighWidth * 0.48, sy + 12);
+      ctx.lineTo(sx + sleighWidth * 0.48, sy + 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.roundRect(sx - sleighWidth * 0.42, sy - 10, sleighWidth * 0.84, 20, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = "22px sans-serif";
+      ctx.fillText("🎅", sx, sy - 14);
+    }
+
+    function stepToyGame(timestamp) {
+      if (!gameActive) return;
+      const canvas = document.getElementById("toyGameCanvas");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Keyboard / Hold-Button movement
+      if (keysPressed.left) sleighX = Math.max(0, sleighX - 0.016);
+      if (keysPressed.right) sleighX = Math.min(1, sleighX + 0.016);
+
+      // Spawn new items
+      const spawnInterval = Math.max(420, 950 - gameScore * 1.4);
+      if (timestamp - lastSpawnTime > spawnInterval) {
+        const template = GAME_ITEM_TYPES[Math.floor(Math.random() * GAME_ITEM_TYPES.length)];
+        fallingItems.push({
+          ...template,
+          x: 24 + Math.random() * (w - 48),
+          y: -20,
+          vy: template.speed + Math.min(3.5, gameScore / 180)
+        });
+        lastSpawnTime = timestamp;
+      }
+
+      const sleighWidth = Math.min(96, w * 0.16);
+      const sx = sleighX * (w - sleighWidth) + sleighWidth / 2;
+      const sy = h - 34;
+
+      // Update falling items & check collisions
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        item.y += item.vy;
+
+        const hitX = Math.abs(item.x - sx) < sleighWidth * 0.52;
+        const hitY = Math.abs(item.y - sy) < 24;
+
+        if (hitX && hitY) {
+          if (item.bad) {
+            gameLives -= 1;
+            spawnGameParticles(item.x, item.y, "#ef4444");
+            updateGameHud();
+            if (gameLives <= 0) {
+              endToyCatcherGame();
+              return;
+            }
+          } else {
+            gameScore += item.points;
+            if (gameScore > gameHighScore) gameHighScore = gameScore;
+            spawnGameParticles(item.x, item.y, "#fbbf24");
+            updateGameHud();
+          }
+          fallingItems.splice(i, 1);
+          continue;
+        }
+
+        if (item.y > h + 25) {
+          fallingItems.splice(i, 1);
+        }
+      }
+
+      // Update particles
+      for (let i = gameParticles.length - 1; i >= 0; i--) {
+        const p = gameParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.04;
+        if (p.life <= 0) gameParticles.splice(i, 1);
+      }
+
+      drawToyGameFrame();
+      gameAnimId = requestAnimationFrame(stepToyGame);
+    }
+
+    function startToyCatcherGame() {
+      resizeToyGameCanvas();
+      gameScore = 0;
+      gameLives = 3;
+      fallingItems = [];
+      gameParticles = [];
+      gameActive = true;
+      lastSpawnTime = performance.now();
+      updateGameHud();
+      document.getElementById("gameOverlay").classList.add("hidden");
+      document.getElementById("startGameBtn").textContent = "🔄 Restart Game";
+      if (gameAnimId) cancelAnimationFrame(gameAnimId);
+      gameAnimId = requestAnimationFrame(stepToyGame);
+    }
+
+    function endToyCatcherGame() {
+      gameActive = false;
+      if (gameAnimId) cancelAnimationFrame(gameAnimId);
+      drawToyGameFrame();
+
+      const toysEarned = Math.max(1, Math.floor(gameScore / 10));
+      extraBoostToys += toysEarned;
+      syncCargoManifest();
+      updateRadarVisuals();
+
+      document.getElementById("gameOverlayTitle").textContent = `Shift Over! Score: ${gameScore}`;
+      document.getElementById("gameOverlaySubtitle").textContent =
+        `Awesome job, Mayson! You loaded +${toysEarned} bonus toys onto Santa's Sleigh!`;
+      document.getElementById("gameOverlay").classList.remove("hidden");
+      showToast(`Game Over! +${toysEarned} bonus toys added to Santa's Sleigh!`, "🛷");
+    }
+
+    function initToyCatcherGame() {
+      const canvas = document.getElementById("toyGameCanvas");
+      if (!canvas) return;
+
+      document.getElementById("startGameBtn").addEventListener("click", startToyCatcherGame);
+
+      // Mouse & Touch steering on canvas
+      const steerFromClientX = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        sleighX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        if (!gameActive) drawToyGameFrame();
+      };
+
+      canvas.addEventListener("mousemove", (e) => steerFromClientX(e.clientX));
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) {
+          steerFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 0) {
+          steerFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      // On-screen Left / Right Buttons
+      const leftBtn = document.getElementById("gameLeftBtn");
+      const rightBtn = document.getElementById("gameRightBtn");
+
+      leftBtn.addEventListener("mousedown", () => { keysPressed.left = true; });
+      leftBtn.addEventListener("mouseup", () => { keysPressed.left = false; });
+      leftBtn.addEventListener("mouseleave", () => { keysPressed.left = false; });
+      leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keysPressed.left = true; }, { passive: false });
+      leftBtn.addEventListener("touchend", () => { keysPressed.left = false; });
+
+      rightBtn.addEventListener("mousedown", () => { keysPressed.right = true; });
+      rightBtn.addEventListener("mouseup", () => { keysPressed.right = false; });
+      rightBtn.addEventListener("mouseleave", () => { keysPressed.right = false; });
+      rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keysPressed.right = true; }, { passive: false });
+      rightBtn.addEventListener("touchend", () => { keysPressed.right = false; });
+
+      // Keyboard Arrow Keys
+      window.addEventListener("keydown", (e) => {
+        if (activeMainTab !== "game") return;
+        if (e.key === "ArrowLeft") keysPressed.left = true;
+        if (e.key === "ArrowRight") keysPressed.right = true;
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft") keysPressed.left = false;
+        if (e.key === "ArrowRight") keysPressed.right = false;
+      });
+
+      window.addEventListener("resize", () => {
+        if (activeMainTab === "game") {
+          resizeToyGameCanvas();
+          drawToyGameFrame();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
